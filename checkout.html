@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>お支払い｜織田剛 公式クラウドファンディング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="demo-banner">※ このページはデモ版です。実際の決済は行われません（本番ではStripe等の決済サービスを接続します）。</div>
+
+<header class="site-header">
+  <div class="inner">
+    <a href="index.html" class="brand">
+      <span class="mark">織</span>
+      <span class="name">織田剛 公式クラウドファンディング<small>NEXTAGE HERBALIST FUND</small></span>
+    </a>
+    <nav class="global-nav">
+      <a href="index.html">トップ</a>
+      <a href="projects.html">プロジェクト一覧</a>
+      <a href="reports.html">活動報告</a>
+      <a href="mypage.html">マイページ</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container" style="max-width:760px;">
+
+    <div class="steps">
+      <div class="step"><span class="n">1</span>リターン選択</div>
+      <div class="step active"><span class="n">2</span>お客様情報</div>
+      <div class="step active"><span class="n">3</span>お支払い</div>
+      <div class="step"><span class="n">4</span>完了</div>
+    </div>
+
+    <p class="section-sub">CHECKOUT</p>
+    <h2 class="section-title">ご支援内容の確認とお支払い</h2>
+    <div style="height:16px;"></div>
+
+    <!-- 支援内容の確認 -->
+    <div class="form-card" style="margin-bottom:28px;">
+      <h3 class="serif" style="color:var(--green-deep);font-size:18px;margin-bottom:16px;">ご支援内容</h3>
+      <table class="data-table">
+        <tr>
+          <td>
+            <strong>【一冊を手元に】新刊書籍コース</strong><br>
+            <span style="font-size:12.5px;color:var(--ink-soft);">【サンプル】薬草の知恵を一冊に。書籍出版＆全国「薬草の学び舎」講座プロジェクト</span>
+          </td>
+          <td style="text-align:right;white-space:nowrap;">
+            <select style="padding:6px 10px;border:1px solid var(--line);border-radius:6px;">
+              <option>1口</option><option>2口</option><option>3口</option>
+            </select>
+          </td>
+          <td style="text-align:right;white-space:nowrap;font-family:var(--font-serif);font-size:18px;">10,000円</td>
+        </tr>
+        <tr>
+          <td colspan="2"><strong>上乗せ応援（任意）</strong><br><span style="font-size:12.5px;color:var(--ink-soft);">リターンに加えて、プロジェクトを追加応援できます。</span></td>
+          <td style="text-align:right;">
+            <select style="padding:6px 10px;border:1px solid var(--line);border-radius:6px;">
+              <option>0円</option><option>1,000円</option><option>3,000円</option><option>10,000円</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="font-weight:700;color:var(--green-deep);">お支払い合計</td>
+          <td style="text-align:right;font-family:var(--font-serif);font-size:24px;color:var(--green-deep);">10,000円</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- 決済前の注意文（薬機法配慮） -->
+    <div class="notice-box" style="margin:0 0 28px;">
+      <h4>■ お支払い前に必ずご確認ください</h4>
+      <ul>
+        <li>本プロジェクトおよびリターンは、疾病の診断・治療・予防を目的とするものではありません。掲載されている体験に関する記述は個人の感想であり、効果・効能を保証するものではありません。</li>
+        <li>講座・リトリート・セッションは「学び」と「生活習慣の提案」の場としてご参加ください。通院中・持病のある方・妊娠中の方は、事前に医師にご相談ください。</li>
+        <li>ご支援はプロジェクトの実行を応援いただく性質のものであり、商品購入とは一部性質が異なります。お届け時期は変動する場合があります。</li>
+      </ul>
+      <label class="check-row" style="margin-top:14px;">
+        <input type="checkbox">
+        <span><strong>上記の注意事項を読み、理解しました。</strong></span>
+      </label>
+    </div>
+
+    <!-- お客様情報 -->
+    <div class="form-card" style="margin-bottom:28px;">
+      <h3 class="serif" style="color:var(--green-deep);font-size:18px;margin-bottom:20px;">お客様情報</h3>
+      <div class="form-row"><label>お名前<span class="req">必須</span></label><input type="text" placeholder="山田 花子"></div>
+      <div class="form-row"><label>メールアドレス<span class="req">必須</span></label><input type="email" placeholder="example@email.com"></div>
+      <div class="form-row"><label>電話番号<span class="req">必須</span></label><input type="tel" placeholder="090-0000-0000"></div>
+      <div class="form-row"><label>郵便番号・住所（リターンお届け先）<span class="req">必須</span></label><input type="text" placeholder="〒000-0000 都道府県 市区町村 番地 建物名"></div>
+      <div class="form-row"><label>応援コメント（任意・プロジェクトページに掲載されます）</label><textarea rows="3" placeholder="応援しています！"></textarea></div>
+    </div>
+
+    <!-- お支払い方法 -->
+    <div class="form-card" style="margin-bottom:28px;">
+      <h3 class="serif" style="color:var(--green-deep);font-size:18px;margin-bottom:20px;">お支払い方法</h3>
+      <label class="check-row"><input type="radio" name="pay" checked><span><strong>クレジットカード</strong>（Visa / Mastercard / JCB / AMEX）</span></label>
+      <div class="form-row" style="margin-left:28px;">
+        <input type="text" placeholder="カード番号" style="margin-bottom:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input type="text" placeholder="有効期限（MM/YY）">
+          <input type="text" placeholder="セキュリティコード">
+        </div>
+      </div>
+      <label class="check-row"><input type="radio" name="pay"><span><strong>銀行振込</strong>（お手続き方法をメールでご案内します）</span></label>
+      <label class="check-row"><input type="radio" name="pay"><span><strong>コンビニ払い</strong></span></label>
+    </div>
+
+    <label class="check-row" style="justify-content:center;">
+      <input type="checkbox">
+      <span><a href="legal-terms.html">利用規約</a>・<a href="legal-privacy.html">プライバシーポリシー</a>・<a href="legal-refund.html">キャンセル・返金ポリシー</a>に同意します。</span>
+    </label>
+
+    <div style="text-align:center;margin:28px 0 12px;">
+      <button class="btn btn-gold btn-large" onclick="alert('デモ版のため決済は行われません。\n本番環境ではここで決済が完了し、確認メールが自動送信されます。')">10,000円を支援する</button>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--ink-soft);">お支払い完了後、確認メールを自動送信します。領収書はマイページから発行できます。</p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div class="copyright">© 2026 織田剛 公式クラウドファンディング事務局｜<a href="legal-tokushoho.html" style="display:inline;">特定商取引法に基づく表記</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理画面（運営用）｜織田剛 公式クラウドファンディング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="demo-banner">※ 管理画面のデモ（画面設計モック）です。本番では運営者のみログインできる非公開ページになります。</div>
+
+<header class="site-header">
+  <div class="inner">
+    <a href="index.html" class="brand">
+      <span class="mark">織</span>
+      <span class="name">管理画面<small>ADMIN CONSOLE</small></span>
+    </a>
+    <nav class="global-nav">
+      <a href="index.html">サイトを表示</a>
+      <a href="#">ログアウト</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+
+    <div class="stat-cards">
+      <div class="stat-card"><div class="k">本日の支援額</div><div class="v">312,000円</div></div>
+      <div class="stat-card"><div class="k">現在の支援総額</div><div class="v">12,345,000円</div></div>
+      <div class="stat-card"><div class="k">達成率</div><div class="v">62%</div></div>
+      <div class="stat-card"><div class="k">支援者数</div><div class="v">412人</div></div>
+      <div class="stat-card"><div class="k">残り日数</div><div class="v">21日</div></div>
+    </div>
+
+    <div class="dash-layout">
+      <nav class="dash-nav">
+        <a href="#" class="active">ダッシュボード</a>
+        <a href="#projects">プロジェクト管理</a>
+        <a href="#returns">リターン管理</a>
+        <a href="#supporters">支援者一覧・CSV</a>
+        <a href="#payments">決済状況</a>
+        <a href="#shipping">配送状況</a>
+        <a href="#reports">活動報告の投稿</a>
+        <a href="#mail">メール配信</a>
+      </nav>
+
+      <div>
+        <div class="dash-panel" id="projects">
+          <h2>プロジェクト管理</h2>
+          <table class="data-table">
+            <tr><th>プロジェクト</th><th>状態</th><th>支援総額</th><th>操作</th></tr>
+            <tr>
+              <td>薬草の学び舎（書籍出版＆講座）</td>
+              <td><span class="pill pill-gold">募集中</span></td>
+              <td>12,345,000円</td>
+              <td><a href="#" class="btn btn-outline btn-small">編集</a></td>
+            </tr>
+            <tr>
+              <td>宮古島リトリート 第2期</td>
+              <td><span class="pill pill-green">下書き（近日公開）</span></td>
+              <td>—</td>
+              <td><a href="#" class="btn btn-outline btn-small">編集</a></td>
+            </tr>
+          </table>
+          <div style="margin-top:16px;"><a href="#" class="btn btn-primary btn-small">＋ 新規プロジェクト作成</a></div>
+        </div>
+
+        <div class="dash-panel" id="returns">
+          <h2>リターン管理</h2>
+          <table class="data-table">
+            <tr><th>リターン</th><th>金額</th><th>在庫</th><th>支援数</th><th>操作</th></tr>
+            <tr><td>新刊書籍コース</td><td>10,000円</td><td>318 / 500</td><td>182</td><td><a href="#" class="btn btn-outline btn-small">編集</a></td></tr>
+            <tr><td>リトリート参加コース</td><td>100,000円</td><td>9 / 30</td><td>21</td><td><a href="#" class="btn btn-outline btn-small">編集</a></td></tr>
+            <tr><td>個別セッションコース</td><td>150,000円</td><td>2 / 20</td><td>18</td><td><a href="#" class="btn btn-outline btn-small">編集</a></td></tr>
+          </table>
+        </div>
+
+        <div class="dash-panel" id="supporters">
+          <h2>支援者一覧</h2>
+          <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:14px;">氏名・連絡先・支援コース・配送先を一覧で管理し、CSVで出力できます。</p>
+          <a href="#" class="btn btn-primary btn-small">支援者CSVを出力</a>
+          <a href="#" class="btn btn-outline btn-small">配送ラベル用CSVを出力</a>
+        </div>
+
+        <div class="dash-panel" id="payments">
+          <h2>決済状況</h2>
+          <table class="data-table">
+            <tr><th>日時</th><th>支援者</th><th>コース</th><th>金額</th><th>状態</th></tr>
+            <tr><td>06.28 21:14</td><td>山田 花子</td><td>書籍コース</td><td>10,000円</td><td><span class="pill pill-green">決済完了</span></td></tr>
+            <tr><td>06.28 19:02</td><td>佐藤 一郎</td><td>講座コース</td><td>30,000円</td><td><span class="pill pill-green">決済完了</span></td></tr>
+            <tr><td>06.28 18:47</td><td>鈴木 美咲</td><td>リトリート参加</td><td>100,000円</td><td><span class="pill pill-gold">銀行振込 待ち</span></td></tr>
+          </table>
+        </div>
+
+        <div class="dash-panel" id="shipping">
+          <h2>配送状況</h2>
+          <table class="data-table">
+            <tr><th>リターン</th><th>対象者</th><th>状況</th></tr>
+            <tr><td>新刊書籍（先行発送）</td><td>182名</td><td><span class="pill pill-gold">2026年11月 発送予定</span></td></tr>
+            <tr><td>限定動画URL</td><td>354名</td><td><span class="pill pill-green">送付済み（自動）</span></td></tr>
+          </table>
+        </div>
+
+        <div class="dash-panel" id="reports">
+          <h2>活動報告の投稿</h2>
+          <div class="form-row"><label>タイトル</label><input type="text" placeholder="例：書籍の撮影が始まりました"></div>
+          <div class="form-row"><label>本文</label><textarea rows="5" placeholder="進捗・感謝・写真・動画などを記載…"></textarea></div>
+          <div class="form-row"><label>画像・動画</label><input type="text" placeholder="（本番ではファイルアップロード）"></div>
+          <label class="check-row"><input type="checkbox" checked><span>公開時に支援者へメール通知する</span></label>
+          <a href="#" class="btn btn-primary btn-small">投稿する</a>
+        </div>
+
+        <div class="dash-panel" id="mail">
+          <h2>メール配信</h2>
+          <p style="font-size:13.5px;color:var(--ink-soft);">支援者全員／コース別／未入金の方など、セグメントを選んで一斉メールを配信できます。決済完了・発送完了などの自動メールのテンプレートもここで編集します。</p>
+          <a href="#" class="btn btn-outline btn-small">新規配信を作成</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div class="copyright">© 2026 織田剛 公式クラウドファンディング事務局（運営用画面）</div>
+  </div>
+</footer>
+
+</body>
+</html>
