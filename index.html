@@ -2,247 +2,1311 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>織田剛 公式クラウドファンディング｜薬草で、未来をつくる。</title>
-<meta name="description" content="薬草・ハーブファスティング・宮古島リトリート・出版・講座。織田剛のプロジェクトを直接応援できる公式クラウドファンディングサイト。累計支援総額9,900万円超、支援者1,666人。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宮古島で薬草リトリート！『究極の癒し空間』建設プロジェクト 第2弾 | 自社クラウドファンディング</title>
+<style>
+/* ============================================================
+   モデルページ用 CSS — デザイナーが拡張しやすいようトークン化
+   ※ 文章・数値の変更はこのファイルの下部 <script id="content-data">
+     か、/editor/ の編集アプリから行えます（CSSは触らなくてOK）
+   ============================================================ */
+:root{
+  --primary:#E8744D;
+  --primary-dark:#C95A36;
+  --primary-light:#FBE6DC;
+  --secondary:#2D6A4F;
+  --accent:#F4A261;
+  --bg:#FAFAFA;
+  --card:#FFFFFF;
+  --text:#1A1A1A;
+  --text-muted:#6B7280;
+  --text-soft:#9CA3AF;
+  --border:#E5E7EB;
+  --border-soft:#F3F4F6;
+  --success:#10B981;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 12px rgba(0,0,0,.06);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.1);
+  --radius:12px;
+  --radius-sm:8px;
+  --radius-lg:20px;
+  --max:1200px;
+  --story:760px;
+  --side:380px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.8;
+  font-feature-settings:"palt";
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+h1,h2,h3,h4{line-height:1.4;font-weight:700;letter-spacing:.02em}
+button{font-family:inherit;cursor:pointer;border:none}
+ul{padding-left:1.5em}
+
+/* ============================ ヘッダー ============================ */
+.site-header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+}
+.site-header__inner{
+  max-width:var(--max);margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;
+}
+.site-header__logo{
+  font-size:20px;font-weight:800;
+  display:flex;align-items:center;gap:8px;
+  color:var(--text);
+}
+.site-header__logo::before{
+  content:"";width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  display:inline-block;
+}
+.site-header__nav{display:flex;gap:24px;align-items:center}
+.site-header__nav a{color:var(--text-muted);font-size:14px;font-weight:500}
+.site-header__nav a:hover{color:var(--text);text-decoration:none}
+.btn-header{
+  background:var(--primary);color:#fff;
+  padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;
+}
+@media(max-width:768px){
+  .site-header__nav{display:none}
+}
+
+/* ============================ ヒーロー ============================ */
+.hero{
+  background:linear-gradient(180deg,#FFF8F3 0%,var(--bg) 100%);
+  padding:32px 20px 16px;
+}
+.hero__inner{max-width:var(--max);margin:0 auto}
+.hero__badge{
+  display:inline-block;
+  background:var(--primary-light);color:var(--primary-dark);
+  font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;
+  margin-bottom:16px;
+}
+.hero__title{
+  font-size:32px;margin:0 0 12px;
+  line-height:1.35;
+}
+.hero__lead{
+  font-size:15px;color:var(--text-muted);
+  margin:0 0 20px;line-height:1.8;
+}
+.hero__media{
+  position:relative;border-radius:var(--radius-lg);overflow:hidden;
+  aspect-ratio:16/9;
+  background:linear-gradient(135deg,#9FC9A8 0%,#558E6E 50%,#2D6A4F 100%);
+  box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;text-align:center;
+}
+.hero__media img{width:100%;height:100%;object-fit:cover}
+.ph-note{white-space:pre-line;font-size:14px;opacity:.85;line-height:2;padding:12px;text-align:center}
+.hero__media .play-btn{
+  position:absolute;
+  width:72px;height:72px;border-radius:50%;
+  background:rgba(255,255,255,.9);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;color:var(--primary-dark);
+  box-shadow:var(--shadow-lg);
+  z-index:2;
+}
+@media(min-width:769px){
+  .hero{padding:48px 20px 24px}
+  .hero__title{font-size:40px}
+  .hero__lead{font-size:17px}
+}
+
+/* ============================ 2カラム ============================ */
+.layout{
+  max-width:var(--max);margin:0 auto;
+  padding:24px 20px 80px;
+  display:grid;gap:32px;
+  grid-template-columns:1fr;
+}
+@media(min-width:1024px){
+  .layout{
+    grid-template-columns:minmax(0,var(--story)) var(--side);
+    gap:48px;
+  }
+}
+
+/* ============================ ファンディング統計 ============================ */
+.stats-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:24px;
+  box-shadow:var(--shadow);
+  margin-bottom:24px;
+}
+.stats-card__row{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin-bottom:16px;
+}
+.stat{display:flex;flex-direction:column}
+.stat__value{
+  font-size:28px;font-weight:800;color:var(--text);
+  font-variant-numeric:tabular-nums;line-height:1.2;
+}
+.stat__value--primary{color:var(--primary)}
+.stat__label{
+  font-size:11px;color:var(--text-muted);
+  margin-top:4px;letter-spacing:.05em;
+}
+.stat__unit{font-size:14px;font-weight:600;margin-left:2px;color:var(--text-muted)}
+
+.progress{
+  height:10px;background:var(--border-soft);
+  border-radius:999px;overflow:hidden;margin:8px 0 16px;
+}
+.progress__bar{
+  height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));
+  border-radius:999px;
+  width:0;
+  transition:width 1.5s cubic-bezier(.2,.8,.2,1);
+}
+.stats-card__meta{
+  display:flex;justify-content:space-between;
+  font-size:12px;color:var(--text-muted);margin-bottom:20px;
+}
+.btn-primary{
+  display:block;width:100%;
+  background:var(--primary);color:#fff;
+  padding:16px;border-radius:var(--radius-sm);
+  font-size:16px;font-weight:700;
+  text-align:center;
+  transition:transform .15s,background .15s;
+  box-shadow:0 4px 12px rgba(232,116,77,.3);
+}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);text-decoration:none}
+.btn-secondary{
+  display:block;width:100%;
+  background:var(--card);color:var(--text);
+  border:1.5px solid var(--border);
+  padding:12px;border-radius:var(--radius-sm);
+  font-size:14px;font-weight:600;text-align:center;margin-top:8px;
+}
+.share-row{
+  display:flex;gap:8px;margin-top:16px;justify-content:center;
+}
+.share-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--border-soft);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:var(--text-muted);
+  transition:background .15s;
+}
+.share-btn:hover{background:var(--border);text-decoration:none}
+
+/* ============================ タブ ============================ */
+.tabs{
+  display:flex;border-bottom:1px solid var(--border);
+  overflow-x:auto;margin-bottom:24px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  padding:14px 20px;
+  background:transparent;
+  font-size:14px;font-weight:600;
+  color:var(--text-muted);
+  border-bottom:3px solid transparent;
+  white-space:nowrap;
+  transition:color .15s,border-color .15s;
+}
+.tab.is-active{color:var(--primary);border-color:var(--primary)}
+.tab .count{
+  display:inline-block;margin-left:6px;
+  background:var(--border-soft);
+  border-radius:999px;padding:1px 8px;
+  font-size:11px;color:var(--text-muted);
+}
+.tab.is-active .count{background:var(--primary-light);color:var(--primary-dark)}
+
+/* ============================ ストーリー本文 ============================ */
+.story h2{
+  font-size:24px;
+  margin:48px 0 16px;
+  padding-left:14px;
+  border-left:5px solid var(--primary);
+}
+.story h3{
+  font-size:18px;margin:32px 0 12px;
+  color:var(--secondary);
+}
+.story p{margin:0 0 16px;font-size:15px}
+.story figure{margin:24px 0}
+.story .figure{
+  background:linear-gradient(135deg,#FCE7D8,#F4D4B5);
+  border-radius:var(--radius);aspect-ratio:16/9;
+  display:flex;align-items:center;justify-content:center;
+  color:#8B5A3C;font-size:13px;font-weight:600;
+  overflow:hidden;
+}
+.story .figure img{width:100%;height:100%;object-fit:cover}
+.story figcaption{
+  text-align:center;font-size:12px;color:var(--text-muted);
+  margin-top:8px;
+}
+.lead-box{
+  background:var(--primary-light);
+  border-radius:var(--radius);
+  padding:20px;margin:24px 0;
+  font-size:15px;font-weight:600;
+  color:var(--primary-dark);
+}
+
+/* オーナーカード */
+.owner-card{
+  background:var(--card);
+  border-radius:var(--radius);padding:24px;
+  border:1px solid var(--border);
+  display:flex;gap:16px;align-items:center;
+  margin:24px 0;
+}
+.owner-card__avatar{
+  width:72px;height:72px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:24px;font-weight:800;
+  overflow:hidden;
+}
+.owner-card__avatar img{width:100%;height:100%;object-fit:cover}
+.owner-card__name{font-size:18px;font-weight:700;margin:0}
+.owner-card__title{font-size:13px;color:var(--text-muted);margin:4px 0 0}
+
+/* 引用 */
+blockquote{
+  margin:24px 0;padding:16px 20px;
+  background:#FFFEF7;border-left:4px solid var(--accent);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  font-size:15px;color:#7B6A3E;
+}
+
+/* 数字ハイライト */
+.hl-numbers{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  margin:24px 0;
+}
+.hl-numbers__item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;text-align:center;
+}
+.hl-numbers__value{
+  font-size:32px;font-weight:800;color:var(--primary);
+  display:block;line-height:1;
+}
+.hl-numbers__label{
+  font-size:12px;color:var(--text-muted);
+  margin-top:8px;display:block;
+}
+
+/* 使途テーブル */
+.funds-table{
+  width:100%;border-collapse:collapse;
+  background:var(--card);border-radius:var(--radius);overflow:hidden;
+  box-shadow:var(--shadow-sm);margin:16px 0;
+  font-size:14px;
+}
+.funds-table th,.funds-table td{
+  padding:12px 16px;text-align:left;
+  border-bottom:1px solid var(--border-soft);
+}
+.funds-table th{background:var(--bg);font-weight:600;color:var(--text-muted)}
+.funds-table td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.funds-table tfoot td{background:var(--primary-light);font-weight:700;color:var(--primary-dark)}
+
+/* スケジュール */
+.schedule{margin:24px 0}
+.schedule__item{
+  display:grid;grid-template-columns:120px 1fr;gap:16px;
+  padding:16px 0;border-bottom:1px solid var(--border-soft);
+}
+.schedule__date{
+  font-weight:700;color:var(--primary);font-size:14px;
+}
+.schedule__title{font-weight:600;margin:0 0 4px;font-size:15px}
+.schedule__desc{font-size:13px;color:var(--text-muted);margin:0}
+
+/* ストレッチゴール */
+.stretch{margin:24px 0;display:flex;flex-direction:column;gap:12px}
+.stretch__item{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:16px;
+  display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;
+}
+.stretch__item.is-cleared{
+  border-color:var(--success);
+  background:linear-gradient(90deg,rgba(16,185,129,.05),transparent);
+}
+.stretch__amount{
+  font-size:18px;font-weight:800;color:var(--primary);
+  font-variant-numeric:tabular-nums;
+}
+.stretch__item.is-cleared .stretch__amount{color:var(--success)}
+.stretch__label{font-size:13px;color:var(--text-muted);margin:0}
+.stretch__title{font-weight:600;margin:0 0 2px;font-size:15px}
+.stretch__status{
+  font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;
+  background:var(--border-soft);color:var(--text-muted);
+}
+.stretch__item.is-cleared .stretch__status{background:var(--success);color:#fff}
+
+/* ============================ リターン ============================ */
+.rewards-section{margin-top:48px}
+.rewards-section__title{
+  font-size:28px;margin:0 0 8px;
+  text-align:center;
+}
+.rewards-section__sub{
+  text-align:center;color:var(--text-muted);font-size:14px;margin:0 0 32px;
+}
+.reward-grid{
+  display:grid;gap:20px;
+  grid-template-columns:1fr;
+}
+@media(min-width:640px){
+  .reward-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:1024px){
+  .reward-grid{grid-template-columns:repeat(3,1fr)}
+}
+.reward-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px;
+  display:flex;flex-direction:column;
+  position:relative;
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.reward-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--primary-light)}
+.reward-card--featured{border:2px solid var(--primary)}
+.reward-card--soldout{opacity:.6}
+.reward-card__badge{
+  position:absolute;top:-10px;left:20px;
+  background:var(--primary);color:#fff;
+  font-size:11px;font-weight:700;padding:4px 12px;border-radius:999px;
+  letter-spacing:.05em;
+}
+.reward-card__badge--popular{background:var(--accent)}
+.reward-card__badge--soldout{background:var(--text-muted)}
+.reward-card__image{
+  aspect-ratio:4/3;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,var(--primary-light),#FCE7D8);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--primary-dark);font-size:12px;font-weight:600;
+  margin-bottom:16px;overflow:hidden;
+}
+.reward-card__image--green{background:linear-gradient(135deg,#2D6A4F,#558E6E);color:#fff}
+.reward-card__image img{width:100%;height:100%;object-fit:cover}
+.reward-card__price{
+  font-size:28px;font-weight:800;
+  font-variant-numeric:tabular-nums;line-height:1;
+  margin-bottom:6px;
+}
+.reward-card__price .yen{font-size:18px;margin-right:2px}
+.reward-card__price .tax{font-size:12px;color:var(--text-muted);margin-left:4px}
+.reward-card__title{
+  font-size:16px;font-weight:700;margin:0 0 12px;
+  line-height:1.5;
+}
+.reward-card__desc{
+  font-size:13px;color:var(--text-muted);
+  margin:0 0 16px;flex-grow:1;line-height:1.7;
+}
+.reward-card__meta{
+  display:flex;justify-content:space-between;
+  font-size:12px;color:var(--text-muted);
+  padding:12px 0;border-top:1px dashed var(--border);
+  margin-bottom:16px;
+}
+.reward-card__meta strong{color:var(--text);font-weight:700}
+.reward-card__btn{
+  display:block;width:100%;
+  background:var(--text);color:#fff;
+  padding:12px;border-radius:var(--radius-sm);
+  font-size:14px;font-weight:700;
+  text-align:center;transition:background .15s;
+}
+.reward-card__btn:hover{background:var(--primary);text-decoration:none}
+.reward-card__btn--soldout{
+  background:var(--border);color:var(--text-muted);
+  cursor:not-allowed;pointer-events:none;
+}
+
+/* ============================ FAQ ============================ */
+.faq{margin:48px 0}
+.faq h2{
+  font-size:24px;margin:0 0 24px;
+  padding-left:14px;border-left:5px solid var(--primary);
+}
+.faq__item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  margin-bottom:12px;overflow:hidden;
+}
+.faq__q{
+  width:100%;background:transparent;
+  padding:16px 20px;text-align:left;
+  font-size:15px;font-weight:600;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:16px;
+  color:var(--text);
+}
+.faq__q::before{
+  content:"Q";color:var(--primary);font-weight:800;
+  font-size:18px;margin-right:8px;
+}
+.faq__icon{
+  width:24px;height:24px;border-radius:50%;
+  background:var(--primary-light);color:var(--primary);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;
+  transition:transform .2s;
+}
+.faq__item.is-open .faq__icon{transform:rotate(45deg)}
+.faq__a{
+  max-height:0;overflow:hidden;
+  padding:0 20px;font-size:14px;color:var(--text-muted);
+  transition:max-height .3s ease,padding .3s ease;
+}
+.faq__item.is-open .faq__a{
+  max-height:500px;padding:0 20px 20px;
+}
+.faq__a::before{
+  content:"A";color:var(--secondary);font-weight:800;font-size:16px;
+  margin-right:8px;
+}
+
+/* ============================ サポーター壁 ============================ */
+.backers{margin:48px 0}
+.backers h2{
+  font-size:24px;margin:0 0 24px;
+  padding-left:14px;border-left:5px solid var(--primary);
+}
+.backer-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:16px;
+}
+.backer{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:16px;
+  display:flex;align-items:center;gap:12px;
+}
+.backer__avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--primary));
+  color:#fff;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;
+}
+.backer__name{font-size:13px;font-weight:600;margin:0;line-height:1.3}
+.backer__amount{font-size:11px;color:var(--primary);margin:2px 0 0}
+
+/* ============================ サイドバー(支援/シェア) ============================ */
+.sidebar{
+  position:sticky;top:80px;align-self:start;
+  display:none;
+}
+@media(min-width:1024px){
+  .sidebar{display:block}
+}
+.sidebar .stats-card{margin-bottom:16px}
+
+/* ============================ Sticky 下部CTA(モバイル) ============================ */
+.sticky-bottom{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--card);
+  border-top:1px solid var(--border);
+  padding:12px 16px;z-index:40;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 -4px 16px rgba(0,0,0,.06);
+}
+.sticky-bottom__info{flex-grow:1;line-height:1.3}
+.sticky-bottom__amount{font-size:16px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+.sticky-bottom__label{font-size:11px;color:var(--text-muted)}
+.sticky-bottom .btn-primary{width:auto;padding:14px 20px;flex-shrink:0;font-size:14px;box-shadow:none}
+@media(min-width:1024px){.sticky-bottom{display:none}}
+body{padding-bottom:80px}
+@media(min-width:1024px){body{padding-bottom:0}}
+
+/* ============================ 浮遊シェア(PCのみ) ============================ */
+.float-share{
+  position:fixed;left:16px;top:50%;transform:translateY(-50%);
+  display:none;flex-direction:column;gap:8px;z-index:30;
+}
+@media(min-width:1280px){.float-share{display:flex}}
+.float-share .share-btn{background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+
+/* ============================ モーダル(支援フロー) ============================ */
+.modal{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(0,0,0,.5);
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+}
+.modal.is-open{display:flex}
+.modal__panel{
+  background:var(--card);border-radius:var(--radius);
+  padding:32px 24px;max-width:480px;width:100%;
+  max-height:90vh;overflow:auto;
+}
+.modal__title{font-size:22px;margin:0 0 8px}
+.modal__step{font-size:12px;color:var(--text-muted);margin:0 0 24px}
+.modal__field{margin-bottom:16px}
+.modal__field label{
+  display:block;font-size:13px;font-weight:600;margin-bottom:6px;
+}
+.modal__field input,.modal__field select,.modal__field textarea{
+  width:100%;padding:12px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);font-family:inherit;font-size:14px;
+  background:var(--card);
+}
+.modal__field input:focus,.modal__field select:focus,.modal__field textarea:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--primary-light);
+}
+.modal__summary{
+  background:var(--bg);padding:16px;border-radius:var(--radius-sm);
+  margin:16px 0;font-size:14px;
+}
+.modal__summary .row{display:flex;justify-content:space-between;margin:4px 0}
+.modal__summary .total{
+  border-top:1px solid var(--border);margin-top:8px;padding-top:8px;
+  font-weight:800;font-size:16px;
+}
+.modal__actions{display:flex;gap:8px;margin-top:24px}
+.modal__actions .btn-primary{flex-grow:1}
+.modal__close{
+  background:transparent;border:1px solid var(--border);
+  padding:12px 16px;border-radius:var(--radius-sm);
+  font-weight:600;font-size:14px;
+}
+
+/* ============================ フッター ============================ */
+.site-footer{
+  background:#FFF;border-top:1px solid var(--border);
+  padding:48px 20px;margin-top:48px;
+  font-size:13px;color:var(--text-muted);
+}
+.site-footer__inner{max-width:var(--max);margin:0 auto}
+.site-footer__cols{
+  display:grid;gap:32px;
+  grid-template-columns:1fr;
+  margin-bottom:32px;
+}
+@media(min-width:768px){
+  .site-footer__cols{grid-template-columns:2fr 1fr 1fr 1fr}
+}
+.site-footer h4{font-size:14px;color:var(--text);margin:0 0 12px}
+.site-footer ul{list-style:none;padding:0;margin:0}
+.site-footer li{margin-bottom:8px}
+.site-footer a{color:var(--text-muted)}
+.site-footer__bottom{
+  border-top:1px solid var(--border);padding-top:24px;
+  text-align:center;font-size:12px;
+}
+
+/* ============================ ヘルパ ============================ */
+.muted{color:var(--text-muted);font-size:13px}
+.center{text-align:center}
+</style>
 </head>
 <body>
 
-<div class="demo-banner">※ このサイトは制作中のデモ版です。「募集中プロジェクト」「支援者の声」などにはサンプル表示が含まれます。</div>
-
+<!-- ========================== ヘッダー ========================== -->
 <header class="site-header">
-  <div class="inner">
-    <a href="index.html" class="brand">
-      <span class="mark">織</span>
-      <span class="name">織田剛 公式クラウドファンディング<small>NEXTAGE HERBALIST FUND</small></span>
-    </a>
-    <nav class="global-nav">
-      <a href="index.html" class="active">トップ</a>
-      <a href="projects.html">プロジェクト一覧</a>
-      <a href="reports.html">活動報告</a>
-      <a href="mypage.html">マイページ</a>
-      <a href="project-detail.html" class="btn btn-gold btn-small">支援する</a>
+  <div class="site-header__inner">
+    <a href="#" class="site-header__logo" id="siteLogo">織田剛 CrowdFunding</a>
+    <nav class="site-header__nav">
+      <a href="#story">プロジェクト</a>
+      <a href="#rewards">リターン</a>
+      <a href="#faq">よくある質問</a>
+      <a href="#" class="btn-header" onclick="openModal('main');return false;">支援する</a>
     </nav>
   </div>
 </header>
 
-<!-- ヒーロー -->
+<!-- ========================== ヒーロー ========================== -->
 <section class="hero">
-  <svg class="leaf-bg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-    <g fill="none" stroke="#cfb878" stroke-width="1.5">
-      <path d="M100 500 Q 150 300 300 250 Q 200 380 100 500 Z"/>
-      <path d="M950 150 Q 1050 50 1150 100 Q 1050 200 950 150 Z"/>
-      <path d="M600 550 Q 700 400 850 420 Q 720 520 600 550 Z"/>
-      <circle cx="200" cy="120" r="60"/>
-      <circle cx="1050" cy="450" r="90"/>
-    </g>
-  </svg>
-  <div class="inner">
-    <span class="official-tag">◆ 織田剛 本人による公式支援サイト</span>
-    <h1>薬草で、<em>未来</em>をつくる。<br>その挑戦を、あなたと。</h1>
-    <p class="lead">薬草・ハーブファスティング・宮古島リトリート・出版・講座——。日本の薬草文化を次の世代へつなぐプロジェクトを、仲介を挟まずに直接応援いただける公式クラウドファンディングです。</p>
-    <div class="cta-row">
-      <a href="project-detail.html" class="btn btn-gold btn-large">募集中のプロジェクトを見る</a>
-      <a href="#results" class="btn btn-outline" style="color:var(--kinari);border-color:var(--kinari);">これまでの実績</a>
-    </div>
+  <div class="hero__inner">
+    <span class="hero__badge" id="heroBadge"></span>
+    <h1 class="hero__title" id="heroTitle"></h1>
+    <p class="hero__lead" id="heroLead"></p>
+    <div class="hero__media" id="heroMedia"></div>
   </div>
 </section>
 
-<!-- 実績サマリー（ファーストビュー直下） -->
-<div class="record-band">
-  <div class="inner">
-    <div>
-      <div class="num">9,974<small>万円</small></div>
-      <div class="label">累計支援総額（CAMPFIRE 2プロジェクト）</div>
+<!-- ========================== 2カラム本体 ========================== -->
+<div class="layout">
+
+  <!-- ============== 左: 本文 ============== -->
+  <main>
+
+    <!-- モバイル用 統計カード(PCではサイドバー側に表示) -->
+    <div class="stats-card" id="statsCardMobile">
+      <div class="stats-card__row">
+        <div class="stat">
+          <div class="stat__value stat__value--primary"><span data-counter="amount">0</span><span class="stat__unit">円</span></div>
+          <div class="stat__label">現在の支援額</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value"><span data-counter="backers">0</span><span class="stat__unit">人</span></div>
+          <div class="stat__label">支援者数</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value"><span id="daysLeft">--</span><span class="stat__unit">日</span></div>
+          <div class="stat__label">残り日数</div>
+        </div>
+      </div>
+      <div class="progress"><div class="progress__bar" id="progressBar"></div></div>
+      <div class="stats-card__meta">
+        <span data-slot="goalText">目標 --円</span>
+        <span><strong style="color:var(--primary);font-size:14px;"><span data-counter="rate">0</span>%</strong> 達成</span>
+      </div>
+      <a href="#" class="btn-primary" onclick="openModal('main');return false;">このプロジェクトを支援する</a>
+      <a href="#rewards" class="btn-secondary">リターン一覧を見る</a>
+      <div class="share-row">
+        <a href="#" class="share-btn" title="X">𝕏</a>
+        <a href="#" class="share-btn" title="Facebook">f</a>
+        <a href="#" class="share-btn" title="LINE">L</a>
+        <a href="#" class="share-btn" title="URLコピー">⎘</a>
+      </div>
     </div>
-    <div>
-      <div class="num">1,666<small>人</small></div>
-      <div class="label">累計支援者数</div>
+
+    <!-- タブ -->
+    <nav class="tabs" id="tabs">
+      <button class="tab is-active" data-tab="home">ホーム</button>
+      <button class="tab" data-tab="news">活動報告<span class="count" id="tabNewsCount">0</span></button>
+      <button class="tab" data-tab="backers">支援者<span class="count" id="tabBackersCount">0</span></button>
+      <button class="tab" data-tab="comments">コメント<span class="count" id="tabCommentsCount">0</span></button>
+    </nav>
+
+    <!-- ストーリー本文（content-data から自動生成） -->
+    <article class="story" id="story"></article>
+
+    <!-- リターン（content-data から自動生成） -->
+    <section class="rewards-section" id="rewards">
+      <h2 class="rewards-section__title" id="rewardsTitle"></h2>
+      <p class="rewards-section__sub" id="rewardsSub"></p>
+      <div class="reward-grid" id="rewardGrid"></div>
+    </section>
+
+    <!-- FAQ（content-data から自動生成） -->
+    <section class="faq" id="faq">
+      <h2>よくあるご質問</h2>
+      <div id="faqList"></div>
+    </section>
+
+    <!-- 支援者壁 -->
+    <section class="backers">
+      <h2>支援者の皆さま</h2>
+      <p class="muted" id="backersNote"></p>
+      <div class="backer-grid" id="backerGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- ============== 右: サイドバー(PCのみ) ============== -->
+  <aside class="sidebar">
+    <div class="stats-card">
+      <div class="stats-card__row">
+        <div class="stat">
+          <div class="stat__value stat__value--primary"><span data-counter="amount">0</span><span class="stat__unit">円</span></div>
+          <div class="stat__label">現在の支援額</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value"><span data-counter="backers">0</span><span class="stat__unit">人</span></div>
+          <div class="stat__label">支援者数</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value" id="daysLeftSide">--</div>
+          <div class="stat__label">残り日数</div>
+        </div>
+      </div>
+      <div class="progress"><div class="progress__bar" id="progressBarSide"></div></div>
+      <div class="stats-card__meta">
+        <span data-slot="goalText">目標 --円</span>
+        <span><strong style="color:var(--primary);font-size:14px;"><span data-counter="rate">0</span>%</strong> 達成</span>
+      </div>
+      <a href="#" class="btn-primary" onclick="openModal('main');return false;">このプロジェクトを支援する</a>
+      <a href="#rewards" class="btn-secondary">リターン一覧を見る</a>
+      <div class="share-row">
+        <a href="#" class="share-btn" title="X">𝕏</a>
+        <a href="#" class="share-btn" title="Facebook">f</a>
+        <a href="#" class="share-btn" title="LINE">L</a>
+        <a href="#" class="share-btn" title="URLコピー">⎘</a>
+      </div>
     </div>
-    <div>
-      <div class="num">418<small>%</small></div>
-      <div class="label">最高達成率（第1回プロジェクト）</div>
+
+    <!-- カウントダウン -->
+    <div class="stats-card" style="text-align:center;">
+      <div class="stat__label" style="margin-bottom:8px;">プロジェクト終了まで</div>
+      <div style="display:flex;justify-content:center;gap:8px;font-variant-numeric:tabular-nums;">
+        <div><div id="cdDays" style="font-size:28px;font-weight:800;color:var(--primary)">--</div><div style="font-size:10px;color:var(--text-muted)">日</div></div>
+        <div><div id="cdHours" style="font-size:28px;font-weight:800;">--</div><div style="font-size:10px;color:var(--text-muted)">時間</div></div>
+        <div><div id="cdMins" style="font-size:28px;font-weight:800;">--</div><div style="font-size:10px;color:var(--text-muted)">分</div></div>
+        <div><div id="cdSecs" style="font-size:28px;font-weight:800;">--</div><div style="font-size:10px;color:var(--text-muted)">秒</div></div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- ========================== モーダル ========================== -->
+<div class="modal" id="supportModal">
+  <div class="modal__panel">
+    <h3 class="modal__title" id="modalTitle">支援する</h3>
+    <p class="modal__step">STEP 1 / 3 — 支援内容のご確認</p>
+
+    <div class="modal__summary">
+      <div class="row"><span>リターン</span><strong id="modalReward">—</strong></div>
+      <div class="row"><span>金額</span><strong id="modalPrice">—</strong></div>
+      <div class="row"><span>+ 追加応援</span><strong>¥0</strong></div>
+      <div class="row total"><span>合計</span><strong id="modalTotal">—</strong></div>
+    </div>
+
+    <div class="modal__field">
+      <label>お名前(支援者名として公開可能)</label>
+      <input type="text" placeholder="例: 山田 太郎">
+    </div>
+    <div class="modal__field">
+      <label>メールアドレス</label>
+      <input type="email" placeholder="you@example.com">
+    </div>
+    <div class="modal__field">
+      <label>支払い方法</label>
+      <select>
+        <option>クレジットカード</option>
+        <option>銀行振込</option>
+        <option>コンビニ決済</option>
+      </select>
+    </div>
+
+    <div class="modal__actions">
+      <button class="modal__close" onclick="closeModal()">閉じる</button>
+      <a href="#" class="btn-primary" onclick="alert('実装時はStripe Checkoutへ遷移');return false;">次へ進む</a>
     </div>
   </div>
 </div>
 
-<!-- 募集中プロジェクト -->
-<section class="section">
-  <div class="container">
-    <p class="section-sub">NOW FUNDING</p>
-    <h2 class="section-title">現在募集中のプロジェクト</h2>
-    <p style="text-align:center;color:var(--ink-soft);font-size:13px;margin:4px 0 40px;">（以下はサンプル表示です）</p>
-    <div class="card-grid" style="max-width:760px;margin:0 auto;">
-      <article class="project-card">
-        <a href="project-detail.html" class="card-visual visual-book">
-          メイン画像<br>（書籍・講座風景の写真）
-          <span class="card-status status-open">募集中</span>
-        </a>
-        <div class="card-body">
-          <h3><a href="project-detail.html">【サンプル】薬草の知恵を一冊に。書籍出版＆全国「薬草の学び舎」講座プロジェクト</a></h3>
-          <div class="progress"><span style="width:62%"></span></div>
-          <div class="card-meta">
-            <span class="amount">12,345,000円</span>
-            <span class="rate">62%</span>
-          </div>
-          <div class="card-sub">
-            <span>支援者 <strong>412</strong>人</span>
-            <span>残り <strong>21</strong>日</span>
-            <span>目標 <strong>2,000万</strong>円</span>
-          </div>
-          <a href="returns.html" class="btn btn-primary btn-block">このプロジェクトを支援する</a>
-        </div>
-      </article>
-    </div>
+<!-- ========================== Sticky 下部CTA ========================== -->
+<div class="sticky-bottom">
+  <div class="sticky-bottom__info">
+    <div class="sticky-bottom__amount"><span data-counter="rate">0</span>% 達成</div>
+    <div class="sticky-bottom__label">残り <span id="daysLeftSticky">--</span> 日</div>
   </div>
-</section>
+  <a href="#" class="btn-primary" onclick="openModal('main');return false;">支援する</a>
+</div>
 
-<!-- 過去実績 -->
-<section class="section section-alt" id="results">
-  <div class="container">
-    <p class="section-sub">TRACK RECORD</p>
-    <h2 class="section-title">これまでの実績</h2>
-    <p style="text-align:center;color:var(--ink-soft);font-size:14px;margin:4px auto 40px;max-width:640px;">CAMPFIREで実施した2つのプロジェクトで、累計約9,974万円・1,666人のご支援をいただきました。この実績と信頼を土台に、公式サイトでの直接支援へと歩みを進めます。</p>
-    <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(400px,1fr));">
-      <article class="project-card">
-        <div class="card-visual visual-ocean">
-          メイン画像<br>（宮古島の海・リトリート施設の写真）
-          <span class="card-status status-closed">達成・終了</span>
-        </div>
-        <div class="card-body">
-          <span class="result-badge">第1回（2023年実施・CAMPFIRE）</span>
-          <h3>宮古島で薬草リトリート！「究極の癒し空間」建設プロジェクト</h3>
-          <div class="progress"><span style="width:100%"></span></div>
-          <div class="card-meta">
-            <span class="amount">62,791,470円</span>
-            <span class="rate">達成率 418%</span>
-          </div>
-          <div class="card-sub">
-            <span>支援者 <strong>1,116</strong>人</span>
-            <span>目標 <strong>1,500万</strong>円</span>
-          </div>
-        </div>
-      </article>
-      <article class="project-card">
-        <div class="card-visual visual-herb">
-          メイン画像<br>（ハーブ・家族の暮らしの写真）
-          <span class="card-status status-closed">達成・終了</span>
-        </div>
-        <div class="card-body">
-          <span class="result-badge">第2回（2024年実施・CAMPFIRE）</span>
-          <h3>体の不調、ハーブで改善！ 家族の健康を守る毒だし法を全国100万世帯に届けたい</h3>
-          <div class="progress"><span style="width:100%"></span></div>
-          <div class="card-meta">
-            <span class="amount">36,949,445円</span>
-            <span class="rate">達成率 123%</span>
-          </div>
-          <div class="card-sub">
-            <span>支援者 <strong>550</strong>人</span>
-            <span>目標 <strong>3,000万</strong>円</span>
-          </div>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
+<!-- ========================== 浮遊シェア ========================== -->
+<div class="float-share">
+  <a href="#" class="share-btn" title="X">𝕏</a>
+  <a href="#" class="share-btn" title="Facebook">f</a>
+  <a href="#" class="share-btn" title="LINE">L</a>
+  <a href="#" class="share-btn" title="URL">⎘</a>
+</div>
 
-<!-- メッセージ -->
-<section class="section">
-  <div class="container">
-    <p class="section-sub">MESSAGE</p>
-    <h2 class="section-title">織田剛からのメッセージ</h2>
-    <div style="height:24px;"></div>
-    <div class="message-block">
-      <div class="portrait">織田剛さん<br>ポートレート写真</div>
-      <div class="text">
-        <p>はじめまして。薬草・ハーブの研究と実践を続けてきた織田剛です。</p>
-        <p>宮古島のリトリート建設、そしてハーブによる「毒だし」の知恵を全国の家庭に届けるプロジェクト——。ふたつの挑戦で、あわせて1,666人もの方々が背中を押してくださいました。その一つひとつのご支援が、いまの活動のすべての土台になっています。</p>
-        <p>この公式サイトは、応援してくださるあなたと、もっとまっすぐにつながるための場所です。プロジェクトの進み方も、資金の使い道も、うまくいかなかったことも、ここで正直に報告し続けます。</p>
-        <p>薬草の知恵は、誰かを煽るためのものではなく、静かに暮らしを支えるためのもの。だからこのサイトも、静かな熱量で、丁寧に運営していきます。</p>
-        <p class="sign">織田 剛<small>薬草研究家 / 宮古島リトリート主宰</small></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 支援者の声 -->
-<section class="section section-alt">
-  <div class="container">
-    <p class="section-sub">VOICES</p>
-    <h2 class="section-title">支援者の声</h2>
-    <div class="voice-grid">
-      <div class="voice-card">
-        <p>宮古島のリトリートが形になっていく過程を活動報告で見られたのが嬉しかった。自分も一緒につくった感覚があります。</p>
-        <div class="who">第1回支援者・50代女性（サンプル）</div>
-      </div>
-      <div class="voice-card">
-        <p>講座で学んだハーブの知識を、家族の毎日の食事に取り入れています。暮らしを見直すきっかけになりました。</p>
-        <div class="who">第2回支援者・40代女性（サンプル）</div>
-      </div>
-      <div class="voice-card">
-        <p>リターンの書籍が丁寧なつくりで驚きました。次のプロジェクトも楽しみにしています。</p>
-        <div class="who">第2回支援者・60代男性（サンプル）</div>
-      </div>
-    </div>
-    <p class="voice-note">※ 掲載の声は個人の感想です。効果・効能を保証するものではありません。（公開時は実際の支援者コメントに差し替え）</p>
-  </div>
-</section>
-
-<!-- 公式性・安心 -->
-<section class="section section-dark">
-  <div class="container">
-    <p class="section-sub" style="color:var(--gold-soft);">OFFICIAL &amp; TRUST</p>
-    <h2 class="section-title">公式サイトとしての約束</h2>
-    <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:16px;">
-      <div style="background:rgba(246,242,231,0.06);border:1px solid rgba(207,184,120,0.3);border-radius:10px;padding:28px;">
-        <h3 style="color:var(--gold-soft);font-size:17px;margin-bottom:10px;">本人運営の公式窓口</h3>
-        <p style="font-size:14px;color:#d8ddd2;">このサイトは織田剛本人（運営事務局）が運営する唯一の公式支援窓口です。類似サイト・なりすましにご注意ください。</p>
-      </div>
-      <div style="background:rgba(246,242,231,0.06);border:1px solid rgba(207,184,120,0.3);border-radius:10px;padding:28px;">
-        <h3 style="color:var(--gold-soft);font-size:17px;margin-bottom:10px;">資金使途の全公開</h3>
-        <p style="font-size:14px;color:#d8ddd2;">お預かりした支援金の使い道は、プロジェクトページと活動報告で継続的に公開します。</p>
-      </div>
-      <div style="background:rgba(246,242,231,0.06);border:1px solid rgba(207,184,120,0.3);border-radius:10px;padding:28px;">
-        <h3 style="color:var(--gold-soft);font-size:17px;margin-bottom:10px;">法令に配慮した表現</h3>
-        <p style="font-size:14px;color:#d8ddd2;">健康・薬草に関する表現は、薬機法・景品表示法に配慮し、「体験談」「学び」「生活習慣の提案」として整理して掲載します。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
+<!-- ========================== フッター ========================== -->
 <footer class="site-footer">
-  <div class="inner">
-    <div class="footer-grid">
-      <div>
-        <div class="footer-brand">織田剛 公式クラウドファンディング</div>
-        <p class="footer-note">薬草・宮古島・自然・再生・学び。<br>静かな熱量で、未来をつくる挑戦を続けます。</p>
-      </div>
-      <div>
-        <h4>プロジェクト</h4>
-        <a href="projects.html">プロジェクト一覧</a>
-        <a href="project-detail.html">募集中プロジェクト</a>
-        <a href="reports.html">活動報告</a>
-      </div>
-      <div>
-        <h4>支援者の方へ</h4>
-        <a href="mypage.html">マイページ</a>
-        <a href="legal-refund.html">キャンセル・返金ポリシー</a>
-        <a href="legal-health.html">健康表現に関する注意事項</a>
-      </div>
-      <div>
-        <h4>運営情報</h4>
-        <a href="legal-tokushoho.html">特定商取引法に基づく表記</a>
-        <a href="legal-terms.html">利用規約</a>
-        <a href="legal-privacy.html">プライバシーポリシー</a>
-        <a href="admin.html">管理画面（運営用）</a>
-      </div>
-    </div>
-    <div class="copyright">© 2026 織田剛 公式クラウドファンディング事務局</div>
+  <div class="site-footer__inner">
+    <div class="site-footer__cols" id="footerCols"></div>
+    <div class="site-footer__bottom" id="footerBottom"></div>
   </div>
 </footer>
 
+<noscript><p style="text-align:center;padding:24px;">このページの表示にはJavaScriptが必要です。</p></noscript>
+
+<!-- ============================================================
+     ▼▼▼ ここから下がページの「中身データ」です ▼▼▼
+     文章・金額・リターン・FAQはすべてここに入っています。
+     編集は /editor/ の編集アプリから行うのが安全です。
+     （このブロックを直接編集する場合はJSON形式を崩さないこと）
+     ============================================================ -->
+<script type="application/json" id="content-data">
+{
+  "meta": {
+    "pageTitle": "宮古島で薬草リトリート！『究極の癒し空間』建設プロジェクト 第2弾 | 自社クラウドファンディング",
+    "logoText": "織田剛 CrowdFunding"
+  },
+  "config": {
+    "goal": 15000000,
+    "amount": 8420000,
+    "backers": 142,
+    "deadline": "2026-09-30T23:59:59+09:00"
+  },
+  "tabs": {
+    "news": 12,
+    "backers": 1116,
+    "comments": 87
+  },
+  "hero": {
+    "badge": "カテゴリ: 地域・コミュニティ",
+    "title": "宮古島で薬草リトリート！<br>『究極の癒し空間』建設プロジェクト 第2弾",
+    "lead": "前回6,279万円のご支援を受けて始動した薬草リトリート。<br>第2弾では「ハーブサウナ」「薬草風呂」「学びの宿泊棟」を完成させます。",
+    "image": "",
+    "imageNote": "📸 メインビジュアル(差し替え枠)\n16:9 / 1920×1080 推奨",
+    "videoUrl": ""
+  },
+  "story": [
+    { "type": "leadbox", "html": "🌿 戦後失われた宮古島の薬草文化を、令和の世に蘇らせる。<br>前回ご支援いただいた皆さまへの「約束」を、今こそ完成させます。" },
+    { "type": "h2", "text": "はじめに / ご挨拶" },
+    { "type": "p", "html": "はじめまして。株式会社フランスダイレクト代表の織田剛(おだ たけし)と申します。沖縄県宮古島出身、1979年生まれです。" },
+    { "type": "p", "html": "2023年、皆さまの想像を超えるご支援をいただき、宮古島薬草リトリートの第1期工事が完了しました。1,116名の支援者、6,279万円という結果に、毎朝畑に立つたび、感謝でいっぱいになります。" },
+    { "type": "figure", "image": "", "note": "📷 第1期完成時の写真(差し替え枠)", "caption": "2024年春、第1期施設の引き渡し風景" },
+    { "type": "h2", "text": "私のストーリー" },
+    { "type": "p", "html": "2016年、私は肺の難病と診断されました。当時の私には、ハーブとともに歩んできたフランス留学時代の知識がありました。日々のハーブ療法、断食、瞑想を通じて、私は3年後に回復しました。" },
+    { "type": "quote", "html": "「ハーブは\"薬\"ではなく、暮らしの中の\"友\"だった」<br>— フランス留学時代の師、Marie-Claire の言葉" },
+    { "type": "h2", "text": "なぜ第2弾なのか" },
+    { "type": "p", "html": "第1期で完成したのは「カフェ」「畑」「事務所」までです。本当に作りたかった「ハーブサウナ」「薬草風呂」「学びの宿泊棟」は、第2弾で完成させる計画でした。" },
+    { "type": "h3", "text": "こんな課題があります" },
+    { "type": "list", "items": [
+      "宮古島の森林面積は1972年比で<strong>50%減</strong>(国交省データ)",
+      "伝統的な薬草知識を持つ高齢者の方々が<strong>年々減少</strong>",
+      "リゾート開発による生態系と文化の<strong>二重の喪失</strong>"
+    ] },
+    { "type": "numbers", "items": [
+      { "value": "50%", "label": "森林面積の減少(1972年比)" },
+      { "value": "300+", "label": "島の伝統薬草の種類" },
+      { "value": "1,116", "label": "前回の支援者数" }
+    ] },
+    { "type": "h2", "text": "プロジェクトオーナーについて" },
+    { "type": "owner", "avatarText": "織", "image": "", "name": "織田 剛 (おだ たけし)", "title": "株式会社フランスダイレクト代表 / 宮古島薬草リトリート主宰" },
+    { "type": "h2", "text": "資金の使途" },
+    { "type": "p", "html": "今回の目標金額1,500万円(達成後はストレッチゴールへ)は、以下に充当します。" },
+    { "type": "funds", "rows": [
+      { "label": "ハーブサウナ建設", "amount": 5000000 },
+      { "label": "薬草風呂建設", "amount": 3500000 },
+      { "label": "学びの宿泊棟(2棟)", "amount": 4000000 },
+      { "label": "畑の拡張・農機具", "amount": 1000000 },
+      { "label": "決済・運営手数料", "amount": 1500000 }
+    ] },
+    { "type": "h2", "text": "スケジュール" },
+    { "type": "schedule", "items": [
+      { "date": "2026年7月", "title": "プロジェクト開始 / プレローンチ", "desc": "メルマガ・LINEへの先行案内、特設サイト公開" },
+      { "date": "2026年9月末", "title": "プロジェクト終了", "desc": "約90日間の支援募集" },
+      { "date": "2026年10月〜", "title": "建設着工", "desc": "ハーブサウナ→薬草風呂→宿泊棟の順" },
+      { "date": "2027年4月", "title": "グランドオープン", "desc": "支援者様限定の内覧会・体験会を開催" }
+    ] },
+    { "type": "h2", "text": "ストレッチゴール" },
+    { "type": "p", "html": "目標達成後も、皆さまと一緒に育てていきます。" },
+    { "type": "stretch", "items": [
+      { "amount": "1,500万", "title": "最低限の施設(サウナ + 風呂)を完成", "label": "基本目標", "status": "達成" },
+      { "amount": "3,000万", "title": "学びの宿泊棟2棟を新設", "label": "+ 講座開催可能に", "status": "達成" },
+      { "amount": "5,000万", "title": "薬草農地の3年契約 + 苗・種子の確保", "label": "次世代への土壌づくり", "status": "挑戦中" },
+      { "amount": "8,000万", "title": "薬草図書館 + 子ども向け教育プログラム", "label": "文化の継承", "status": "未達" }
+    ] },
+    { "type": "h2", "text": "応援メッセージ" },
+    { "type": "quote", "html": "「織田さんの第1弾は、ただのクラファンではなく文化運動だった。今回も全力で応援します」<br>— 長倉 顕太(編集者・著者)" },
+    { "type": "h2", "text": "最後に" },
+    { "type": "p", "html": "正直に申し上げます。今回はCAMPFIREを通さず、自社でこのページを運営しています。これは、より多くの資金を直接施設建設に投じるためです。皆さまの1円1円が、ほぼ全額、宮古島の土に還ります。" },
+    { "type": "p", "html": "長い文章にお付き合いいただき、ありがとうございました。リターンの中から、ピンと来るものを選んでいただけたら嬉しいです。" },
+    { "type": "cta", "text": "リターンを見る →", "href": "#rewards" }
+  ],
+  "rewards": {
+    "title": "リターン",
+    "sub": "あなたに合った関わり方を選んでください",
+    "items": [
+      {
+        "badge": "", "badgeType": "normal",
+        "image": "", "imageNote": "📚 入門コース", "imageGreen": false,
+        "price": 3000,
+        "title": "応援コース(全力サンクスメール)",
+        "desc": "プロジェクトを応援する気持ちのコース。完成報告メールをお送りします。",
+        "stockLeft": "無制限", "stockTotal": null,
+        "delivery": "2026年10月お届け",
+        "featured": false, "soldout": false
+      },
+      {
+        "badge": "人気No.1", "badgeType": "popular",
+        "image": "", "imageNote": "🌿 講座アーカイブ", "imageGreen": false,
+        "price": 10800,
+        "title": "ハーブファスティング実践入門講座",
+        "desc": "オンライン動画講座。ハーブと断食の基礎を90分×3本で学べます。",
+        "stockLeft": 87, "stockTotal": 100,
+        "delivery": "2026年11月お届け",
+        "featured": false, "soldout": false
+      },
+      {
+        "badge": "", "badgeType": "normal",
+        "image": "", "imageNote": "🎁 物販", "imageGreen": false,
+        "price": 10055,
+        "title": "宮古島オリジナルハーブ枕",
+        "desc": "月桃・ハイビスカス・島の薬草で仕立てた、手作りハーブ枕。",
+        "stockLeft": 32, "stockTotal": 100,
+        "delivery": "2026年12月お届け",
+        "featured": false, "soldout": false
+      },
+      {
+        "badge": "注目", "badgeType": "normal",
+        "image": "", "imageNote": "📖 主力講座", "imageGreen": false,
+        "price": 90000,
+        "title": "ハーブファスティング マスター講座",
+        "desc": "6ヶ月のオンライングループコーチング + 月1回のライブセッション。",
+        "stockLeft": 45, "stockTotal": 80,
+        "delivery": "2026年11月開始",
+        "featured": false, "soldout": false
+      },
+      {
+        "badge": "", "badgeType": "normal",
+        "image": "", "imageNote": "🏝 体験", "imageGreen": false,
+        "price": 100005,
+        "title": "宮古島 3日間 薬草セミナー(現地)",
+        "desc": "現地ツアー(2泊3日)。畑見学・調合体験・サウナ。<br>※航空券・追加宿泊は別途",
+        "stockLeft": 8, "stockTotal": 20,
+        "delivery": "2027年5月〜",
+        "featured": false, "soldout": false
+      },
+      {
+        "badge": "高額枠", "badgeType": "normal",
+        "image": "", "imageNote": "🌕 半年講座", "imageGreen": false,
+        "price": 270000,
+        "title": "つきむすび特別コース(占星術×ハーブ)",
+        "desc": "月の暦に沿った6ヶ月のグループコンサル。占星術×ハーブの統合プログラム。",
+        "stockLeft": 12, "stockTotal": 30,
+        "delivery": "2026年11月開始",
+        "featured": false, "soldout": false
+      },
+      {
+        "badge": "", "badgeType": "normal",
+        "image": "", "imageNote": "✍ プロ向け", "imageGreen": false,
+        "price": 770000,
+        "title": "共感ライティング講座 PRO",
+        "desc": "6ヶ月の個別添削つき。コピーライターを育成する集中プログラム。",
+        "stockLeft": 3, "stockTotal": 10,
+        "delivery": "2026年11月開始",
+        "featured": false, "soldout": false
+      },
+      {
+        "badge": "プレミアム", "badgeType": "normal",
+        "image": "", "imageNote": "💎 限定2名", "imageGreen": true,
+        "price": 1000005,
+        "title": "1年間 特別セッション(限定2名)",
+        "desc": "占星術鑑定・ハーブ鑑定・ビジネスセッションを月1回、織田が直接担当。",
+        "stockLeft": 2, "stockTotal": 2,
+        "delivery": "2026年11月開始",
+        "featured": true, "soldout": false
+      },
+      {
+        "badge": "完売", "badgeType": "soldout",
+        "image": "", "imageNote": "🌺 完売", "imageGreen": false,
+        "price": 10005,
+        "title": "月桃ハーブ枕(数量限定)",
+        "desc": "早割の特別価格でご提供する月桃枕。完売しました。",
+        "stockLeft": 0, "stockTotal": 50,
+        "delivery": "—",
+        "featured": false, "soldout": true
+      }
+    ]
+  },
+  "faq": [
+    { "q": "プロジェクトが目標金額に届かなかった場合はどうなりますか？", "a": "本プロジェクトはAll-in方式で実施します。目標金額に達しなくても、プロジェクトは実行され、リターンも全て発送いたします。皆さまの想いを必ず形にします。" },
+    { "q": "支払い方法は何が使えますか？", "a": "クレジットカード(VISA / Mastercard / JCB / AMEX)、銀行振込、コンビニ決済に対応しています。決済代行はStripeを利用しています。" },
+    { "q": "CAMPFIREを使わない理由は？", "a": "前回6,279万円の支援額に対し、約1,000万円が手数料として発生しました。今回はその全額を施設建設に投じるため、自社運営に切り替えています。" },
+    { "q": "支援後のキャンセル・返金は可能ですか？", "a": "特定商取引法の規定に基づき、原則として返金は致しかねます。支援前に内容をご確認ください。詳細は<a href=\"#\">特定商取引法に基づく表記</a>をご覧ください。" },
+    { "q": "領収書は発行されますか？", "a": "ご支援完了後、マイページよりPDFで領収書を発行いただけます。インボイス対応(適格請求書発行事業者)です。" },
+    { "q": "リターンの発送はいつ頃ですか？", "a": "物販は2026年12月以降、講座は2026年11月開始、現地体験は2027年5月以降を予定しています。各リターンの「お届け予定」をご確認ください。" }
+  ],
+  "backersWall": {
+    "note": "下記は当ページのデモ表示です。実装時は決済完了データから自動生成します。",
+    "items": [
+      { "name": "田中 さん", "amount": 30000 },
+      { "name": "Suzuki Ken", "amount": 10800 },
+      { "name": "M. Yamada", "amount": 90000 },
+      { "name": "Anonymous", "amount": 3000 },
+      { "name": "佐藤 みなみ", "amount": 100005 },
+      { "name": "Y.K", "amount": 10005 },
+      { "name": "ぴょん吉", "amount": 10800 },
+      { "name": "Kishi", "amount": 270000 },
+      { "name": "Tanaka Yu", "amount": 5000 },
+      { "name": "M", "amount": 30000 },
+      { "name": "Hiroshi", "amount": 90000 },
+      { "name": "さくら", "amount": 3000 }
+    ]
+  },
+  "footer": {
+    "brandTitle": "宮古島薬草リトリート",
+    "company": "株式会社フランスダイレクト<br>代表 織田 剛<br>沖縄県宮古島市平良〇〇",
+    "cols": [
+      { "title": "サポート", "links": [
+        { "label": "よくある質問", "href": "#faq" },
+        { "label": "お問い合わせ", "href": "#" },
+        { "label": "支援後の確認方法", "href": "#" }
+      ] },
+      { "title": "運営情報", "links": [
+        { "label": "運営会社", "href": "#" },
+        { "label": "特定商取引法表記", "href": "#" },
+        { "label": "プライバシーポリシー", "href": "#" }
+      ] },
+      { "title": "SNS", "links": [
+        { "label": "X (旧Twitter)", "href": "#" },
+        { "label": "YouTube", "href": "#" },
+        { "label": "Instagram", "href": "#" },
+        { "label": "LINE公式", "href": "#" }
+      ] }
+    ],
+    "bottom": "© 2026 France Direct, Inc. All rights reserved.<br>本ページは自社運営のクラウドファンディング型先行販売ページです(購入型クラウドファンディングとは異なります)。"
+  }
+}
+</script>
+
+<!-- ========================== 描画エンジン ========================== -->
+<script>
+/* ============================================================
+   content-data(JSON) を読み込んでページ全体を描画します。
+   デザイン変更以外でこのスクリプトを触る必要はありません。
+   ============================================================ */
+const CONTENT = JSON.parse(document.getElementById('content-data').textContent);
+const CONFIG = CONTENT.config;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function yen(n){ return Number(n).toLocaleString('ja-JP'); }
+
+/* ---------- メタ・ヘッダー・ヒーロー ---------- */
+document.title = CONTENT.meta.pageTitle;
+document.getElementById('siteLogo').textContent = CONTENT.meta.logoText;
+document.getElementById('heroBadge').textContent = CONTENT.hero.badge;
+document.getElementById('heroTitle').innerHTML = CONTENT.hero.title;
+document.getElementById('heroLead').innerHTML = CONTENT.hero.lead;
+(function(){
+  const m = document.getElementById('heroMedia');
+  m.innerHTML = CONTENT.hero.image
+    ? `<img src="${esc(CONTENT.hero.image)}" alt="">`
+    : `<div class="ph-note">${esc(CONTENT.hero.imageNote)}</div>`;
+  if (CONTENT.hero.videoUrl) {
+    m.insertAdjacentHTML('beforeend',
+      `<a class="play-btn" href="${esc(CONTENT.hero.videoUrl)}" target="_blank" rel="noopener">▶</a>`);
+  }
+})();
+
+/* ---------- タブの件数 ---------- */
+document.getElementById('tabNewsCount').textContent = yen(CONTENT.tabs.news);
+document.getElementById('tabBackersCount').textContent = yen(CONTENT.tabs.backers);
+document.getElementById('tabCommentsCount').textContent = yen(CONTENT.tabs.comments);
+
+/* ---------- ストーリー本文 ---------- */
+function renderBlock(b){
+  switch(b.type){
+    case 'h2':      return `<h2>${esc(b.text)}</h2>`;
+    case 'h3':      return `<h3>${esc(b.text)}</h3>`;
+    case 'p':       return `<p>${b.html}</p>`;
+    case 'leadbox': return `<div class="lead-box">${b.html}</div>`;
+    case 'quote':   return `<blockquote>${b.html}</blockquote>`;
+    case 'list':    return `<ul>${b.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+    case 'figure':
+      return `<figure><div class="figure">${
+        b.image ? `<img src="${esc(b.image)}" alt="">` : `<div class="ph-note">${esc(b.note||'')}</div>`
+      }</div>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`;
+    case 'numbers':
+      return `<div class="hl-numbers">${b.items.map(i=>`
+        <div class="hl-numbers__item">
+          <span class="hl-numbers__value">${esc(i.value)}</span>
+          <span class="hl-numbers__label">${esc(i.label)}</span>
+        </div>`).join('')}</div>`;
+    case 'owner':
+      return `<div class="owner-card">
+        <div class="owner-card__avatar">${b.image ? `<img src="${esc(b.image)}" alt="">` : esc(b.avatarText||'')}</div>
+        <div>
+          <p class="owner-card__name">${esc(b.name)}</p>
+          <p class="owner-card__title">${esc(b.title)}</p>
+        </div>
+      </div>`;
+    case 'funds': {
+      const total = b.rows.reduce((s,r)=>s+Number(r.amount||0),0);
+      return `<table class="funds-table">
+        <thead><tr><th>項目</th><th class="num">金額</th></tr></thead>
+        <tbody>${b.rows.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${yen(r.amount)}円</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>合計</td><td class="num">${yen(total)}円</td></tr></tfoot>
+      </table>`;
+    }
+    case 'schedule':
+      return `<div class="schedule">${b.items.map(i=>`
+        <div class="schedule__item">
+          <div class="schedule__date">${esc(i.date)}</div>
+          <div>
+            <p class="schedule__title">${esc(i.title)}</p>
+            <p class="schedule__desc">${esc(i.desc)}</p>
+          </div>
+        </div>`).join('')}</div>`;
+    case 'stretch':
+      return `<div class="stretch">${b.items.map(i=>`
+        <div class="stretch__item${i.status==='達成' ? ' is-cleared' : ''}">
+          <div class="stretch__amount">${esc(i.amount)}</div>
+          <div>
+            <p class="stretch__title">${esc(i.title)}</p>
+            <p class="stretch__label">${esc(i.label)}</p>
+          </div>
+          <span class="stretch__status">${esc(i.status)}</span>
+        </div>`).join('')}</div>`;
+    case 'cta':
+      return `<p style="text-align:center;margin:32px 0 16px;">
+        <a href="${esc(b.href)}" class="btn-primary" style="display:inline-block;width:auto;padding:16px 32px;">${esc(b.text)}</a>
+      </p>`;
+    default: return '';
+  }
+}
+document.getElementById('story').innerHTML = CONTENT.story.map(renderBlock).join('\n');
+
+/* ---------- リターン ---------- */
+document.getElementById('rewardsTitle').textContent = CONTENT.rewards.title;
+document.getElementById('rewardsSub').textContent = CONTENT.rewards.sub;
+document.getElementById('rewardGrid').innerHTML = CONTENT.rewards.items.map((r,i)=>{
+  const badgeCls = r.badgeType==='popular' ? ' reward-card__badge--popular'
+                 : r.badgeType==='soldout' ? ' reward-card__badge--soldout' : '';
+  const stock = (typeof r.stockLeft === 'number')
+    ? `残り <strong>${yen(r.stockLeft)}</strong>${r.stockTotal ? ` /${yen(r.stockTotal)}` : ''}`
+    : `残り <strong>${esc(r.stockLeft)}</strong>`;
+  return `<article class="reward-card${r.featured?' reward-card--featured':''}${r.soldout?' reward-card--soldout':''}">
+    ${r.badge ? `<span class="reward-card__badge${badgeCls}">${esc(r.badge)}</span>` : ''}
+    <div class="reward-card__image${r.imageGreen?' reward-card__image--green':''}">${
+      r.image ? `<img src="${esc(r.image)}" alt="">` : esc(r.imageNote||'')
+    }</div>
+    <div class="reward-card__price"><span class="yen">¥</span>${yen(r.price)}<span class="tax">(税込)</span></div>
+    <h3 class="reward-card__title">${esc(r.title)}</h3>
+    <p class="reward-card__desc">${r.desc}</p>
+    <div class="reward-card__meta">
+      <span>${stock}</span>
+      <span>${esc(r.delivery)}</span>
+    </div>
+    ${r.soldout
+      ? `<a class="reward-card__btn reward-card__btn--soldout">SOLD OUT</a>`
+      : `<a href="#" class="reward-card__btn" data-reward-index="${i}">このリターンを選ぶ</a>`}
+  </article>`;
+}).join('\n');
+document.querySelectorAll('[data-reward-index]').forEach(btn=>{
+  btn.addEventListener('click', e=>{
+    e.preventDefault();
+    const r = CONTENT.rewards.items[Number(btn.dataset.rewardIndex)];
+    openModal(r.title, r.price);
+  });
+});
+
+/* ---------- FAQ ---------- */
+document.getElementById('faqList').innerHTML = CONTENT.faq.map(f=>`
+  <div class="faq__item">
+    <button class="faq__q">${esc(f.q)}<span class="faq__icon">+</span></button>
+    <div class="faq__a">${f.a}</div>
+  </div>`).join('');
+document.querySelectorAll('.faq__q').forEach(q=>{
+  q.addEventListener('click', ()=> q.parentElement.classList.toggle('is-open'));
+});
+
+/* ---------- 支援者壁 ---------- */
+document.getElementById('backersNote').textContent = CONTENT.backersWall.note;
+document.getElementById('backerGrid').innerHTML = CONTENT.backersWall.items.map(b=>`
+  <div class="backer">
+    <div class="backer__avatar">${esc(String(b.name).charAt(0))}</div>
+    <div>
+      <p class="backer__name">${esc(b.name)}</p>
+      <p class="backer__amount">¥${yen(b.amount)} 支援</p>
+    </div>
+  </div>`).join('');
+
+/* ---------- フッター ---------- */
+document.getElementById('footerCols').innerHTML =
+  `<div><h4>${esc(CONTENT.footer.brandTitle)}</h4><p>${CONTENT.footer.company}</p></div>` +
+  CONTENT.footer.cols.map(c=>`
+    <div><h4>${esc(c.title)}</h4><ul>${
+      c.links.map(l=>`<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join('')
+    }</ul></div>`).join('');
+document.getElementById('footerBottom').innerHTML = CONTENT.footer.bottom;
+
+/* ---------- 目標金額表示 ---------- */
+document.querySelectorAll('[data-slot="goalText"]').forEach(el=>{
+  el.textContent = `目標 ${yen(CONFIG.goal)}円`;
+});
+
+/* ============================================================
+   カウンタアニメーション(達成額/支援者/達成率)
+   ============================================================ */
+const rate = Math.round(CONFIG.amount / CONFIG.goal * 100);
+function animateCount(el, target){
+  const duration = 1500;
+  const start = performance.now();
+  function step(now){
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(target * eased).toLocaleString('ja-JP');
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+document.querySelectorAll('[data-counter="amount"]').forEach(el => animateCount(el, CONFIG.amount));
+document.querySelectorAll('[data-counter="backers"]').forEach(el => animateCount(el, CONFIG.backers));
+document.querySelectorAll('[data-counter="rate"]').forEach(el => animateCount(el, rate));
+
+/* プログレスバー */
+setTimeout(() => {
+  const pct = Math.min(rate, 100) + '%';
+  document.querySelectorAll('#progressBar, #progressBarSide').forEach(el => el.style.width = pct);
+}, 200);
+
+/* カウントダウン(残り時間) */
+function updateCountdown(){
+  const now = new Date();
+  const end = new Date(CONFIG.deadline);
+  const diff = end - now;
+  if (diff <= 0) {
+    document.querySelectorAll('#cdDays,#cdHours,#cdMins,#cdSecs').forEach(el => el.textContent = '0');
+    document.querySelectorAll('#daysLeft,#daysLeftSide,#daysLeftSticky').forEach(el => el.textContent = '0');
+    return;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor(diff / 3600000 % 24);
+  const m = Math.floor(diff / 60000 % 60);
+  const s = Math.floor(diff / 1000 % 60);
+  document.getElementById('cdDays').textContent = d;
+  document.getElementById('cdHours').textContent = String(h).padStart(2,'0');
+  document.getElementById('cdMins').textContent = String(m).padStart(2,'0');
+  document.getElementById('cdSecs').textContent = String(s).padStart(2,'0');
+  document.querySelectorAll('#daysLeft,#daysLeftSide,#daysLeftSticky').forEach(el => el.textContent = d);
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+/* タブ切替(見た目だけ) */
+document.querySelectorAll('#tabs .tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('#tabs .tab').forEach(t => t.classList.remove('is-active'));
+    tab.classList.add('is-active');
+  });
+});
+
+/* 支援モーダル */
+function openModal(reward, price){
+  const modal = document.getElementById('supportModal');
+  if (reward === 'main') {
+    document.getElementById('modalTitle').textContent = '支援する';
+    document.getElementById('modalReward').textContent = '— リターンを後で選択 —';
+    document.getElementById('modalPrice').textContent = '—';
+    document.getElementById('modalTotal').textContent = '—';
+  } else {
+    document.getElementById('modalTitle').textContent = reward;
+    document.getElementById('modalReward').textContent = reward;
+    const y = '¥' + Number(price).toLocaleString('ja-JP');
+    document.getElementById('modalPrice').textContent = y;
+    document.getElementById('modalTotal').textContent = y;
+  }
+  modal.classList.add('is-open');
+}
+function closeModal(){
+  document.getElementById('supportModal').classList.remove('is-open');
+}
+document.getElementById('supportModal').addEventListener('click', e => {
+  if (e.target.id === 'supportModal') closeModal();
+});
+</script>
 </body>
 </html>

@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>編集アプリ | 織田剛 クラウドファンディング</title>
+<style>
+:root{
+  --primary:#2D6A4F;
+  --primary-dark:#1E4A37;
+  --primary-light:#E3EFE8;
+  --accent:#E8744D;
+  --bg:#F4F5F3;
+  --card:#FFFFFF;
+  --text:#1A1A1A;
+  --muted:#6B7280;
+  --border:#E0E2DD;
+  --danger:#C0442E;
+  --radius:10px;
+  --shadow:0 2px 10px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+  font-size:14px;line-height:1.7;
+}
+a{color:var(--primary)}
+button{font-family:inherit;cursor:pointer}
+
+/* ---------- トップバー ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:var(--primary);color:#fff;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;flex-wrap:wrap;
+}
+.topbar__title{font-weight:800;font-size:15px;margin-right:auto}
+.topbar__title small{display:block;font-weight:400;font-size:10px;opacity:.8}
+.tb-btn{
+  border:none;border-radius:8px;padding:9px 14px;
+  font-size:13px;font-weight:700;
+  background:rgba(255,255,255,.14);color:#fff;
+}
+.tb-btn:hover{background:rgba(255,255,255,.25)}
+.tb-btn--publish{background:var(--accent)}
+.tb-btn--publish:hover{background:#d05f38}
+.status-line{
+  background:#fff8e8;border-bottom:1px solid #eadfb8;
+  padding:6px 16px;font-size:12px;color:#7a6a30;
+}
+
+/* ---------- レイアウト ---------- */
+.wrap{display:flex;min-height:calc(100vh - 60px)}
+.sidenav{
+  width:190px;flex-shrink:0;padding:16px 8px;
+  border-right:1px solid var(--border);background:#fff;
+}
+.sidenav button{
+  display:block;width:100%;text-align:left;
+  background:transparent;border:none;border-radius:8px;
+  padding:10px 12px;font-size:13.5px;color:var(--text);
+  margin-bottom:2px;
+}
+.sidenav button.on{background:var(--primary-light);color:var(--primary-dark);font-weight:700}
+.main{flex-grow:1;padding:24px;max-width:860px}
+@media(max-width:720px){
+  .wrap{flex-direction:column}
+  .sidenav{width:100%;display:flex;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border);padding:8px}
+  .sidenav button{white-space:nowrap;width:auto}
+  .main{padding:16px}
+}
+
+/* ---------- フォーム部品 ---------- */
+.panel{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.panel h2{font-size:16px;margin:0 0 14px;color:var(--primary-dark)}
+.panel h3{font-size:14px;margin:18px 0 8px}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 12px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;color:#374151}
+.field input[type=text],.field input[type=number],.field input[type=password],
+.field input[type=datetime-local],.field select,.field textarea{
+  width:100%;padding:10px 12px;font-size:14px;
+  border:1px solid var(--border);border-radius:8px;
+  font-family:inherit;background:#fff;
+}
+.field textarea{min-height:72px;line-height:1.7}
+.field input:focus,.field textarea:focus,.field select:focus{
+  outline:2px solid var(--primary);outline-offset:-1px;
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:600px){.row2,.row3{grid-template-columns:1fr}}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.check input{width:16px;height:16px}
+
+/* アイテムカード（リターン・ブロック等） */
+.item-card{
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;background:#FBFCFA;
+  position:relative;
+}
+.item-card__head{
+  display:flex;align-items:center;gap:8px;margin-bottom:12px;
+}
+.item-card__type{
+  font-size:11px;font-weight:800;color:var(--primary-dark);
+  background:var(--primary-light);border-radius:999px;padding:3px 12px;
+}
+.item-card__ctrl{margin-left:auto;display:flex;gap:4px}
+.icon-btn{
+  border:1px solid var(--border);background:#fff;border-radius:6px;
+  width:30px;height:30px;font-size:13px;line-height:1;
+}
+.icon-btn:hover{background:var(--primary-light)}
+.icon-btn--del:hover{background:#fde8e4;border-color:var(--danger);color:var(--danger)}
+.add-row{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:12px;border:1.5px dashed var(--border);border-radius:var(--radius);
+}
+.add-btn{
+  background:var(--primary);color:#fff;border:none;border-radius:8px;
+  padding:9px 16px;font-size:13px;font-weight:700;
+}
+.add-btn--sub{background:#fff;color:var(--primary);border:1px solid var(--primary);padding:6px 12px;font-size:12px}
+.sub-item{
+  display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;
+}
+.sub-item > .grow{flex-grow:1;display:grid;gap:8px}
+.upload-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.upload-row input[type=text]{flex-grow:1}
+.upload-btn{
+  background:#fff;border:1px solid var(--primary);color:var(--primary);
+  border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;white-space:nowrap;
+}
+.thumb{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
+
+/* プレビューモーダル */
+.pv{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;
+  display:none;flex-direction:column;
+}
+.pv.on{display:flex}
+.pv__bar{
+  background:#1A1A1A;color:#fff;padding:8px 16px;
+  display:flex;gap:12px;align-items:center;font-size:13px;
+}
+.pv__bar button{margin-left:auto}
+.pv iframe{flex-grow:1;border:none;background:#fff;width:100%}
+.pv__frame-wrap{flex-grow:1;display:flex;justify-content:center;background:#333;overflow:hidden}
+.pv__frame-wrap.sp iframe{max-width:390px}
+
+/* トースト */
+#toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:#1A1A1A;color:#fff;padding:12px 22px;border-radius:999px;
+  font-size:13px;display:none;z-index:200;max-width:90vw;
+}
+#toast.on{display:block}
+#toast.err{background:var(--danger)}
+
+details.help{margin:10px 0;font-size:12.5px;color:var(--muted)}
+details.help summary{cursor:pointer;color:var(--primary);font-weight:700}
+details.help ol{padding-left:1.4em;margin:8px 0}
+code{background:#eef0ec;border-radius:4px;padding:1px 6px;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar__title">📝 クラファンページ 編集アプリ<small>宮古島薬草リトリート 第2弾</small></div>
+  <button class="tb-btn" onclick="loadPublishedIntoDraft()">↺ 公開版を読み込む</button>
+  <button class="tb-btn" onclick="openPreview()">👁 プレビュー</button>
+  <button class="tb-btn tb-btn--publish" onclick="publish()">🚀 公開する</button>
+</div>
+<div class="status-line" id="statusLine">下書きの状態: 読み込み中…</div>
+
+<div class="wrap">
+  <nav class="sidenav" id="sidenav"></nav>
+  <main class="main" id="main"></main>
+</div>
+
+<!-- プレビュー -->
+<div class="pv" id="pv">
+  <div class="pv__bar">
+    <strong>プレビュー</strong>（未公開の下書きを表示しています）
+    <button class="tb-btn" onclick="setPvMode('pc')">💻 PC</button>
+    <button class="tb-btn" onclick="setPvMode('sp')">📱 スマホ</button>
+    <button class="tb-btn" onclick="closePreview()">✕ 閉じる</button>
+  </div>
+  <div class="pv__frame-wrap" id="pvWrap"><iframe id="pvFrame"></iframe></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   設定
+   ============================================================ */
+const DEFAULT_SETTINGS = { token:'', owner:'o-arakawa', repo:'oda-crowdfunding', branch:'main' };
+const LS_DRAFT = 'fd_editor_draft_v1';
+const LS_SETTINGS = 'fd_editor_settings_v1';
+const CONTENT_RE = new RegExp('(<script type="application\\/json" id="content-data">)([\\s\\S]*?)(<\\/' + 'script>)');
+
+let settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}'));
+let state = null;            // 編集中のコンテンツJSON
+let publishedHtmlCache = ''; // プレビュー・公開に使うHTML全文
+let currentTab = 'basic';
+
+const TABS = [
+  ['basic','⚙️ 基本設定'],
+  ['hero','🖼 ヒーロー'],
+  ['story','📖 ストーリー'],
+  ['rewards','🎁 リターン'],
+  ['faq','❓ FAQ'],
+  ['backers','👥 支援者ウォール'],
+  ['footer','🦶 フッター'],
+  ['settings','🔐 接続設定'],
+];
+
+/* ============================================================
+   ユーティリティ
+   ============================================================ */
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg, isErr){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'on' + (isErr ? ' err' : '');
+  clearTimeout(t._tm); t._tm = setTimeout(()=>{ t.className=''; }, isErr ? 6000 : 3000);
+}
+function b64encodeUtf8(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = ''; const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+CH));
+  return btoa(bin);
+}
+function b64decodeUtf8(b64){
+  const bin = atob(String(b64).replace(/\n/g,''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function getPath(obj, path){
+  return path.split('.').reduce((o,k)=> (o==null ? undefined : o[k]), obj);
+}
+function setPath(obj, path, val){
+  const parts = path.split('.');
+  const last = parts.pop();
+  const target = parts.reduce((o,k)=> o[k], obj);
+  target[last] = val;
+}
+function pagesUrl(){ return `https://${settings.owner}.github.io/${settings.repo}/`; }
+function apiBase(){ return `https://api.github.com/repos/${settings.owner}/${settings.repo}`; }
+function ghHeaders(extra){
+  const h = Object.assign({ 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' }, extra||{});
+  if (settings.token) h['Authorization'] = 'Bearer ' + settings.token.trim();
+  return h;
+}
+
+/* ============================================================
+   下書きの保存・読込
+   ============================================================ */
+let saveTimer = null;
+function saveDraft(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    localStorage.setItem(LS_DRAFT, JSON.stringify(state));
+    setStatus(`下書きを自動保存しました（${new Date().toLocaleTimeString('ja-JP')}）— まだ公開されていません。反映するには「🚀 公開する」`);
+  }, 400);
+}
+function setStatus(msg){ document.getElementById('statusLine').textContent = msg; }
+
+async function fetchPublishedHtml(){
+  const res = await fetch(`${apiBase()}/contents/index.html?ref=${settings.branch}&t=${Date.now()}`,
+    { headers: ghHeaders({ 'Accept':'application/vnd.github.raw+json' }) });
+  if (!res.ok) throw new Error(`サイトHTMLの取得に失敗 (${res.status})`);
+  const text = await res.text();
+  publishedHtmlCache = text;
+  return text;
+}
+function extractContent(html){
+  const m = html.match(CONTENT_RE);
+  if (!m) throw new Error('HTML内にコンテンツデータが見つかりません');
+  return JSON.parse(m[2]);
+}
+
+async function loadPublishedIntoDraft(){
+  if (state && !confirm('現在の下書きを破棄して、公開中のデータを読み込み直しますか？')) return;
+  try {
+    setStatus('公開版を読み込み中…');
+    state = extractContent(await fetchPublishedHtml());
+    localStorage.setItem(LS_DRAFT, JSON.stringify(state));
+    render();
+    setStatus('公開中のデータを読み込みました。');
+    toast('公開版を読み込みました');
+  } catch(e) {
+    setStatus('読み込みエラー: ' + e.message);
+    toast(e.message, true);
+  }
+}
+
+/* ============================================================
+   公開（GitHubへコミット → Pagesが自動再構築）
+   ============================================================ */
+async function publish(){
+  if (!settings.token) { currentTab='settings'; render(); toast('先に「🔐 接続設定」でアクセストークンを設定してください', true); return; }
+  if (!confirm(`本番サイトに公開します。よろしいですか？\n\n反映先: ${pagesUrl()}\n（反映まで1〜2分かかります）`)) return;
+  try {
+    setStatus('公開処理中…');
+    // 1) 最新のindex.htmlとSHAを取得
+    const res = await fetch(`${apiBase()}/contents/index.html?ref=${settings.branch}&t=${Date.now()}`, { headers: ghHeaders() });
+    if (!res.ok) throw new Error(`現行ファイルの取得に失敗 (${res.status})`);
+    const file = await res.json();
+    const html = b64decodeUtf8(file.content);
+    // 2) コンテンツ部分を差し替え
+    const jsonText = JSON.stringify(state, null, 2).replace(/<\//g, '<\\/');
+    if (!CONTENT_RE.test(html)) throw new Error('HTML内にコンテンツデータ枠が見つかりません');
+    const newHtml = html.replace(CONTENT_RE, (m, a, b, c) => a + '\n' + jsonText + '\n' + c);
+    // 3) コミット
+    const put = await fetch(`${apiBase()}/contents/index.html`, {
+      method: 'PUT',
+      headers: ghHeaders({ 'Content-Type':'application/json' }),
+      body: JSON.stringify({
+        message: `編集アプリから更新 (${new Date().toLocaleString('ja-JP')})`,
+        content: b64encodeUtf8(newHtml),
+        sha: file.sha,
+        branch: settings.branch
+      })
+    });
+    if (!put.ok) {
+      const err = await put.json().catch(()=>({}));
+      throw new Error(`公開に失敗 (${put.status}) ${err.message||''}`);
+    }
+    publishedHtmlCache = newHtml;
+    setStatus('✅ 公開しました！サイトへの反映まで1〜2分お待ちください。');
+    toast('🚀 公開しました！反映まで1〜2分かかります');
+  } catch(e) {
+    setStatus('公開エラー: ' + e.message);
+    toast(e.message, true);
+  }
+}
+
+/* ============================================================
+   画像アップロード
+   ============================================================ */
+async function uploadImage(file, bindPath){
+  if (!settings.token) { toast('画像アップロードには「🔐 接続設定」のトークンが必要です', true); return; }
+  if (file.size > 3 * 1024 * 1024 && !confirm('3MBを超える画像です。表示が遅くなる場合があります。続けますか？')) return;
+  try {
+    toast('画像をアップロード中…');
+    const b64 = await new Promise((ok, ng) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result).split(',')[1]);
+      r.onerror = ng;
+      r.readAsDataURL(file);
+    });
+    const safe = file.name.replace(/[^A-Za-z0-9._-]/g, '_');
+    const path = `images/${Date.now()}-${safe}`;
+    const res = await fetch(`${apiBase()}/contents/${path}`, {
+      method: 'PUT',
+      headers: ghHeaders({ 'Content-Type':'application/json' }),
+      body: JSON.stringify({ message: `画像アップロード: ${safe}`, content: b64, branch: settings.branch })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(()=>({}));
+      throw new Error(`アップロード失敗 (${res.status}) ${err.message||''}`);
+    }
+    setPath(state, bindPath, path);
+    saveDraft(); render();
+    toast('✅ 画像をアップロードしました（公開すると本番にも反映）');
+  } catch(e) { toast(e.message, true); }
+}
+
+/* ============================================================
+   プレビュー
+   ============================================================ */
+async function openPreview(){
+  try {
+    if (!publishedHtmlCache) await fetchPublishedHtml();
+    const jsonText = JSON.stringify(state, null, 2).replace(/<\//g, '<\\/');
+    let html = publishedHtmlCache.replace(CONTENT_RE, (m, a, b, c) => a + '\n' + jsonText + '\n' + c);
+    html = html.replace(/<head>/i, `<head><base href="${pagesUrl()}">`);
+    document.getElementById('pvFrame').srcdoc = html;
+    document.getElementById('pv').classList.add('on');
+  } catch(e) { toast('プレビュー生成に失敗: ' + e.message, true); }
+}
+function closePreview(){ document.getElementById('pv').classList.remove('on'); }
+function setPvMode(mode){ document.getElementById('pvWrap').className = 'pv__frame-wrap' + (mode==='sp' ? ' sp' : ''); }
+
+/* ============================================================
+   追加用テンプレート
+   ============================================================ */
+const TEMPLATES = {
+  fundsRow: () => ({ label:'新しい項目', amount:0 }),
+  numbersItem: () => ({ value:'0', label:'ラベル' }),
+  scheduleItem: () => ({ date:'2026年◯月', title:'タイトル', desc:'' }),
+  stretchItem: () => ({ amount:'◯◯万', title:'タイトル', label:'', status:'未達' }),
+  listItem: () => '新しい項目',
+  faqItem: () => ({ q:'新しい質問', a:'回答を入力してください。' }),
+  backerItem: () => ({ name:'お名前', amount:3000 }),
+  linkItem: () => ({ label:'リンク名', href:'#' }),
+  rewardItem: () => ({
+    badge:'', badgeType:'normal', image:'', imageNote:'🎁 新リターン', imageGreen:false,
+    price:3000, title:'新しいリターン', desc:'説明文を入力してください。',
+    stockLeft:'無制限', stockTotal:null, delivery:'2026年◯月お届け', featured:false, soldout:false
+  }),
+  storyBlock: (t) => {
+    switch(t){
+      case 'h2': return { type:'h2', text:'新しい見出し' };
+      case 'h3': return { type:'h3', text:'新しい小見出し' };
+      case 'p': return { type:'p', html:'本文を入力してください。' };
+      case 'leadbox': return { type:'leadbox', html:'強調したいメッセージ' };
+      case 'quote': return { type:'quote', html:'引用文<br>— 出典' };
+      case 'figure': return { type:'figure', image:'', note:'📷 写真(差し替え枠)', caption:'' };
+      case 'list': return { type:'list', items:['項目1','項目2'] };
+      case 'numbers': return { type:'numbers', items:[{value:'0',label:'ラベル'},{value:'0',label:'ラベル'},{value:'0',label:'ラベル'}] };
+      case 'owner': return { type:'owner', avatarText:'織', image:'', name:'お名前', title:'肩書き' };
+      case 'funds': return { type:'funds', rows:[{label:'項目',amount:0}] };
+      case 'schedule': return { type:'schedule', items:[TEMPLATES.scheduleItem()] };
+      case 'stretch': return { type:'stretch', items:[TEMPLATES.stretchItem()] };
+      case 'cta': return { type:'cta', text:'リターンを見る →', href:'#rewards' };
+    }
+  }
+};
+const BLOCK_NAMES = {
+  h2:'大見出し', h3:'小見出し', p:'段落(文章)', leadbox:'強調ボックス', quote:'引用',
+  figure:'画像', list:'箇条書き', numbers:'数字ハイライト', owner:'オーナー紹介',
+  funds:'資金使途の表', schedule:'スケジュール', stretch:'ストレッチゴール', cta:'ボタン'
+};
+
+/* ============================================================
+   フォーム部品の生成
+   ============================================================ */
+function input(label, path, opts){
+  opts = opts || {};
+  const v = getPath(state, path);
+  const type = opts.type || 'text';
+  const dt = opts.dataType ? ` data-type="${opts.dataType}"` : '';
+  return `<div class="field"><label>${esc(label)}</label>
+    <input type="${type}" data-bind="${path}"${dt} value="${esc(v==null?'':v)}" ${opts.placeholder?`placeholder="${esc(opts.placeholder)}"`:''}>
+    ${opts.hint?`<div class="hint">${opts.hint}</div>`:''}</div>`;
+}
+function textarea(label, path, opts){
+  opts = opts || {};
+  const v = getPath(state, path);
+  return `<div class="field"><label>${esc(label)}</label>
+    <textarea data-bind="${path}" ${opts.rows?`rows="${opts.rows}"`:''}>${esc(v==null?'':v)}</textarea>
+    ${opts.hint?`<div class="hint">${opts.hint}</div>`:''}</div>`;
+}
+function checkbox(label, path){
+  const v = !!getPath(state, path);
+  return `<label class="check"><input type="checkbox" data-bind="${path}" data-type="bool" ${v?'checked':''}> ${esc(label)}</label>`;
+}
+function selectBox(label, path, options){
+  const v = getPath(state, path);
+  return `<div class="field"><label>${esc(label)}</label>
+    <select data-bind="${path}">${options.map(([val,name])=>`<option value="${esc(val)}" ${val===v?'selected':''}>${esc(name)}</option>`).join('')}</select></div>`;
+}
+function imageField(label, path, notePath){
+  const v = getPath(state, path);
+  return `<div class="field"><label>${esc(label)}</label>
+    <div class="upload-row">
+      ${v?`<img class="thumb" src="${esc(pagesUrl()+v)}" onerror="this.style.display='none'">`:''}
+      <input type="text" data-bind="${path}" value="${esc(v||'')}" placeholder="空欄=プレースホルダー表示">
+      <button class="upload-btn" data-upload-btn="${path}">📤 画像を選ぶ</button>
+      <input type="file" accept="image/*" data-upload="${path}" style="display:none">
+    </div>
+    <div class="hint">「画像を選ぶ」→自動でGitHubにアップロードされ、URLが入ります。${notePath?'画像が無いときは下の代替テキストが表示されます。':''}</div>
+  </div>`;
+}
+function ctrls(list, i){
+  return `<div class="item-card__ctrl">
+    <button class="icon-btn" data-action="up" data-list="${list}" data-index="${i}" title="上へ">↑</button>
+    <button class="icon-btn" data-action="down" data-list="${list}" data-index="${i}" title="下へ">↓</button>
+    <button class="icon-btn" data-action="dup" data-list="${list}" data-index="${i}" title="複製">⧉</button>
+    <button class="icon-btn icon-btn--del" data-action="del" data-list="${list}" data-index="${i}" title="削除">🗑</button>
+  </div>`;
+}
+
+/* ============================================================
+   各セクションの描画
+   ============================================================ */
+function sectionBasic(){
+  return `
+  <div class="panel"><h2>⚙️ 基本設定（金額・期日）</h2>
+    <div class="row2">
+      ${input('目標金額（円）','config.goal',{type:'number',dataType:'number'})}
+      ${input('現在の支援額（円）','config.amount',{type:'number',dataType:'number',hint:'※決済と自動連動するまでは手動更新'})}
+    </div>
+    <div class="row2">
+      ${input('支援者数（人）','config.backers',{type:'number',dataType:'number'})}
+      ${deadlineField()}
+    </div>
+  </div>
+  <div class="panel"><h2>タイトル・ロゴ</h2>
+    ${input('ブラウザのタブに出るタイトル','meta.pageTitle')}
+    ${input('ヘッダーのロゴ文字','meta.logoText')}
+  </div>
+  <div class="panel"><h2>タブの件数表示</h2>
+    <div class="row3">
+      ${input('活動報告','tabs.news',{type:'number',dataType:'number'})}
+      ${input('支援者','tabs.backers',{type:'number',dataType:'number'})}
+      ${input('コメント','tabs.comments',{type:'number',dataType:'number'})}
+    </div>
+  </div>`;
+}
+function deadlineField(){
+  const iso = String(state.config.deadline||'');
+  const v = iso.slice(0,16);
+  return `<div class="field"><label>締切日時</label>
+    <input type="datetime-local" data-bind="config.deadline" data-type="deadline" value="${esc(v)}">
+    <div class="hint">日本時間。カウントダウンに反映されます。</div></div>`;
+}
+function sectionHero(){
+  return `
+  <div class="panel"><h2>🖼 ヒーロー（ページ最上部）</h2>
+    ${input('バッジ（カテゴリ表示）','hero.badge')}
+    ${textarea('メインタイトル','hero.title',{hint:'改行したい位置に <code>&lt;br&gt;</code> を入れます'})}
+    ${textarea('リード文','hero.lead',{hint:'改行は <code>&lt;br&gt;</code>'})}
+    ${imageField('メイン画像','hero.image', true)}
+    ${input('画像が無いときの表示テキスト','hero.imageNote')}
+    ${input('動画URL（あれば▶ボタンが出ます）','hero.videoUrl',{placeholder:'https://youtu.be/...'})}
+  </div>`;
+}
+function storyBlockCard(b, i){
+  const list = 'story';
+  let body = '';
+  switch(b.type){
+    case 'h2': case 'h3':
+      body = input('見出しテキスト', `story.${i}.text`); break;
+    case 'p': case 'leadbox': case 'quote':
+      body = textarea('本文', `story.${i}.html`, {rows:3, hint:'太字は <code>&lt;strong&gt;文字&lt;/strong&gt;</code>、改行は <code>&lt;br&gt;</code>'}); break;
+    case 'figure':
+      body = imageField('画像', `story.${i}.image`, true)
+        + input('画像が無いときの表示テキスト', `story.${i}.note`)
+        + input('キャプション（写真の下の説明）', `story.${i}.caption`); break;
+    case 'list':
+      body = `<div class="field"><label>項目（1行に1つ）</label>
+        <textarea data-bind="story.${i}.items" data-type="lines" rows="4">${esc(b.items.join('\n'))}</textarea></div>`; break;
+    case 'numbers':
+      body = b.items.map((it,j)=>`<div class="sub-item"><div class="grow row2">
+          ${input('数字', `story.${i}.items.${j}.value`)}
+          ${input('ラベル', `story.${i}.items.${j}.label`)}
+        </div><button class="icon-btn icon-btn--del" data-action="del" data-list="story.${i}.items" data-index="${j}">🗑</button></div>`).join('')
+        + `<button class="add-btn add-btn--sub" data-add="story.${i}.items" data-template="numbersItem">＋ 数字を追加</button>`; break;
+    case 'owner':
+      body = input('お名前', `story.${i}.name`) + input('肩書き', `story.${i}.title`)
+        + input('アバター文字（画像が無いとき）', `story.${i}.avatarText`)
+        + imageField('顔写真', `story.${i}.image`, true); break;
+    case 'funds':
+      body = b.rows.map((r,j)=>`<div class="sub-item"><div class="grow row2">
+          ${input('項目', `story.${i}.rows.${j}.label`)}
+          ${input('金額（円）', `story.${i}.rows.${j}.amount`,{type:'number',dataType:'number'})}
+        </div><button class="icon-btn icon-btn--del" data-action="del" data-list="story.${i}.rows" data-index="${j}">🗑</button></div>`).join('')
+        + `<div class="hint">合計はサイト側で自動計算されます</div>`
+        + `<button class="add-btn add-btn--sub" data-add="story.${i}.rows" data-template="fundsRow">＋ 行を追加</button>`; break;
+    case 'schedule':
+      body = b.items.map((it,j)=>`<div class="sub-item"><div class="grow">
+          <div class="row2">${input('時期', `story.${i}.items.${j}.date`)}${input('タイトル', `story.${i}.items.${j}.title`)}</div>
+          ${input('説明', `story.${i}.items.${j}.desc`)}
+        </div><button class="icon-btn icon-btn--del" data-action="del" data-list="story.${i}.items" data-index="${j}">🗑</button></div>`).join('')
+        + `<button class="add-btn add-btn--sub" data-add="story.${i}.items" data-template="scheduleItem">＋ 予定を追加</button>`; break;
+    case 'stretch':
+      body = b.items.map((it,j)=>`<div class="sub-item"><div class="grow">
+          <div class="row3">
+            ${input('金額表示', `story.${i}.items.${j}.amount`)}
+            ${selectBox('状態', `story.${i}.items.${j}.status`, [['達成','達成'],['挑戦中','挑戦中'],['未達','未達']])}
+            ${input('補足ラベル', `story.${i}.items.${j}.label`)}
+          </div>
+          ${input('タイトル', `story.${i}.items.${j}.title`)}
+        </div><button class="icon-btn icon-btn--del" data-action="del" data-list="story.${i}.items" data-index="${j}">🗑</button></div>`).join('')
+        + `<button class="add-btn add-btn--sub" data-add="story.${i}.items" data-template="stretchItem">＋ ゴールを追加</button>`; break;
+    case 'cta':
+      body = `<div class="row2">${input('ボタンの文字', `story.${i}.text`)}${input('リンク先', `story.${i}.href`)}</div>`; break;
+  }
+  return `<div class="item-card">
+    <div class="item-card__head"><span class="item-card__type">${BLOCK_NAMES[b.type]||b.type}</span>${ctrls(list, i)}</div>
+    ${body}
+  </div>`;
+}
+function sectionStory(){
+  return `
+  <div class="panel"><h2>📖 ストーリー本文</h2>
+    <p class="hint">上から順にページに表示されます。ブロック単位で編集・並べ替え・追加ができます。</p>
+    ${state.story.map(storyBlockCard).join('')}
+    <div class="add-row">
+      <select id="newBlockType">${Object.entries(BLOCK_NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+      <button class="add-btn" data-add="story" data-template="storyBlock">＋ ブロックを追加</button>
+    </div>
+  </div>`;
+}
+function rewardCard(r, i){
+  return `<div class="item-card">
+    <div class="item-card__head"><span class="item-card__type">リターン ${i+1}</span>${ctrls('rewards.items', i)}</div>
+    <div class="row2">
+      ${input('金額（円・税込）', `rewards.items.${i}.price`, {type:'number',dataType:'number'})}
+      ${input('お届け・開始時期', `rewards.items.${i}.delivery`)}
+    </div>
+    ${input('リターン名', `rewards.items.${i}.title`)}
+    ${textarea('説明文', `rewards.items.${i}.desc`, {rows:2, hint:'改行は <code>&lt;br&gt;</code>'})}
+    <div class="row2">
+      ${input('残り数（数字 か 無制限）', `rewards.items.${i}.stockLeft`, {dataType:'stock'})}
+      ${input('総数（空欄=表示しない）', `rewards.items.${i}.stockTotal`, {type:'number',dataType:'numberOrNull'})}
+    </div>
+    <div class="row2">
+      ${input('バッジ文字（空欄=非表示）', `rewards.items.${i}.badge`, {placeholder:'例: 人気No.1'})}
+      ${selectBox('バッジの色', `rewards.items.${i}.badgeType`, [['normal','オレンジ(標準)'],['popular','黄(人気)'],['soldout','グレー(完売)']])}
+    </div>
+    ${imageField('カード画像', `rewards.items.${i}.image`, true)}
+    ${input('画像が無いときの表示テキスト', `rewards.items.${i}.imageNote`)}
+    ${checkbox('カードを目立たせる（枠を強調）', `rewards.items.${i}.featured`)}
+    ${checkbox('画像枠を緑にする（プレミアム用）', `rewards.items.${i}.imageGreen`)}
+    ${checkbox('完売にする（SOLD OUT表示）', `rewards.items.${i}.soldout`)}
+  </div>`;
+}
+function sectionRewards(){
+  return `
+  <div class="panel"><h2>🎁 リターン</h2>
+    ${input('セクションタイトル','rewards.title')}
+    ${input('サブタイトル','rewards.sub')}
+  </div>
+  ${state.rewards.items.map(rewardCard).join('')}
+  <div class="add-row"><button class="add-btn" data-add="rewards.items" data-template="rewardItem">＋ リターンを追加</button></div>`;
+}
+function sectionFaq(){
+  return `
+  <div class="panel"><h2>❓ よくある質問</h2>
+    ${state.faq.map((f,i)=>`<div class="item-card">
+      <div class="item-card__head"><span class="item-card__type">Q${i+1}</span>${ctrls('faq', i)}</div>
+      ${input('質問', `faq.${i}.q`)}
+      ${textarea('回答', `faq.${i}.a`, {rows:3})}
+    </div>`).join('')}
+    <div class="add-row"><button class="add-btn" data-add="faq" data-template="faqItem">＋ 質問を追加</button></div>
+  </div>`;
+}
+function sectionBackers(){
+  return `
+  <div class="panel"><h2>👥 支援者ウォール</h2>
+    ${textarea('注記テキスト','backersWall.note',{rows:2})}
+    ${state.backersWall.items.map((b,i)=>`<div class="sub-item"><div class="grow row2">
+      ${input('お名前', `backersWall.items.${i}.name`)}
+      ${input('支援額（円）', `backersWall.items.${i}.amount`,{type:'number',dataType:'number'})}
+    </div><button class="icon-btn icon-btn--del" data-action="del" data-list="backersWall.items" data-index="${i}">🗑</button></div>`).join('')}
+    <div class="add-row"><button class="add-btn" data-add="backersWall.items" data-template="backerItem">＋ 支援者を追加</button></div>
+  </div>`;
+}
+function sectionFooter(){
+  return `
+  <div class="panel"><h2>🦶 フッター</h2>
+    ${input('ブランド名','footer.brandTitle')}
+    ${textarea('会社情報','footer.company',{rows:3,hint:'改行は <code>&lt;br&gt;</code>'})}
+    ${textarea('最下部の文言','footer.bottom',{rows:3,hint:'改行は <code>&lt;br&gt;</code>'})}
+  </div>
+  ${state.footer.cols.map((c,ci)=>`<div class="panel"><h2>リンク列: ${esc(c.title)}</h2>
+    ${input('列タイトル', `footer.cols.${ci}.title`)}
+    ${c.links.map((l,li)=>`<div class="sub-item"><div class="grow row2">
+      ${input('表示名', `footer.cols.${ci}.links.${li}.label`)}
+      ${input('リンク先URL', `footer.cols.${ci}.links.${li}.href`)}
+    </div><button class="icon-btn icon-btn--del" data-action="del" data-list="footer.cols.${ci}.links" data-index="${li}">🗑</button></div>`).join('')}
+    <button class="add-btn add-btn--sub" data-add="footer.cols.${ci}.links" data-template="linkItem">＋ リンクを追加</button>
+  </div>`).join('')}`;
+}
+function sectionSettings(){
+  return `
+  <div class="panel"><h2>🔐 接続設定（初回のみ）</h2>
+    <p class="hint">公開・画像アップロードにはGitHubのアクセストークンが必要です。トークンは<strong>このブラウザの中にだけ</strong>保存され、外部には送られません（GitHubへの通信を除く）。</p>
+    <div class="field"><label>アクセストークン</label>
+      <input type="password" id="setToken" value="${esc(settings.token)}" placeholder="github_pat_... または ghp_...">
+    </div>
+    <div class="row3">
+      <div class="field"><label>GitHubユーザー名</label><input type="text" id="setOwner" value="${esc(settings.owner)}"></div>
+      <div class="field"><label>リポジトリ名</label><input type="text" id="setRepo" value="${esc(settings.repo)}"></div>
+      <div class="field"><label>ブランチ</label><input type="text" id="setBranch" value="${esc(settings.branch)}"></div>
+    </div>
+    <button class="add-btn" onclick="saveSettings()">💾 設定を保存</button>
+    <button class="add-btn add-btn--sub" onclick="testConnection()">📡 接続テスト</button>
+    <details class="help">
+      <summary>トークンの作り方（管理者向け・約2分）</summary>
+      <ol>
+        <li>GitHubにログイン → <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token の作成ページ</a> を開く</li>
+        <li>Token name: <code>fd-editor</code> など / Expiration: 90日など</li>
+        <li>Repository access: <strong>Only select repositories</strong> → <code>${esc(settings.repo)}</code> を選択</li>
+        <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong> に設定</li>
+        <li>Generate token → 表示された <code>github_pat_...</code> をコピーして上の欄に貼り付け→保存</li>
+      </ol>
+      <p>編集メンバーに配る場合：メンバーをリポジトリの Collaborator に招待し、各自がこの手順で自分のトークンを作るのが安全です。</p>
+    </details>
+  </div>`;
+}
+
+/* ============================================================
+   描画・イベント
+   ============================================================ */
+function render(){
+  document.getElementById('sidenav').innerHTML = TABS.map(([id,name]) =>
+    `<button class="${id===currentTab?'on':''}" data-tab="${id}">${name}</button>`).join('');
+  const main = document.getElementById('main');
+  if (!state && currentTab !== 'settings') {
+    main.innerHTML = `<div class="panel"><h2>データ未読込</h2>
+      <p>公開中のサイトからデータを読み込んでください。</p>
+      <button class="add-btn" onclick="loadPublishedIntoDraft()">↺ 公開版を読み込む</button></div>`;
+    return;
+  }
+  switch(currentTab){
+    case 'basic': main.innerHTML = sectionBasic(); break;
+    case 'hero': main.innerHTML = sectionHero(); break;
+    case 'story': main.innerHTML = sectionStory(); break;
+    case 'rewards': main.innerHTML = sectionRewards(); break;
+    case 'faq': main.innerHTML = sectionFaq(); break;
+    case 'backers': main.innerHTML = sectionBackers(); break;
+    case 'footer': main.innerHTML = sectionFooter(); break;
+    case 'settings': main.innerHTML = sectionSettings(); break;
+  }
+}
+
+document.getElementById('sidenav').addEventListener('click', e=>{
+  const b = e.target.closest('[data-tab]');
+  if (b) { currentTab = b.dataset.tab; render(); window.scrollTo(0,0); }
+});
+
+const main = document.getElementById('main');
+main.addEventListener('input', e=>{
+  const el = e.target;
+  const path = el.dataset.bind;
+  if (!path) return;
+  let val = el.value;
+  switch(el.dataset.type){
+    case 'number': val = Number(val || 0); break;
+    case 'numberOrNull': val = val === '' ? null : Number(val); break;
+    case 'bool': val = el.checked; break;
+    case 'lines': val = val.split('\n').filter(s=>s.trim()!==''); if(!val.length) val=['']; break;
+    case 'stock': val = /^\d+$/.test(val.trim()) ? Number(val.trim()) : val; break;
+    case 'deadline': val = val ? val + ':59+09:00' : state.config.deadline; break;
+  }
+  setPath(state, path, val);
+  saveDraft();
+});
+main.addEventListener('click', e=>{
+  const up = e.target.closest('[data-upload-btn]');
+  if (up) { main.querySelector(`input[data-upload="${up.dataset.uploadBtn}"]`).click(); return; }
+  const add = e.target.closest('[data-add]');
+  if (add) {
+    const list = getPath(state, add.dataset.add);
+    let item;
+    if (add.dataset.template === 'storyBlock') {
+      item = TEMPLATES.storyBlock(document.getElementById('newBlockType').value);
+    } else {
+      item = TEMPLATES[add.dataset.template]();
+    }
+    list.push(item);
+    saveDraft(); render();
+    return;
+  }
+  const act = e.target.closest('[data-action]');
+  if (act) {
+    const list = getPath(state, act.dataset.list);
+    const i = Number(act.dataset.index);
+    switch(act.dataset.action){
+      case 'del':
+        if (!confirm('この項目を削除しますか？')) return;
+        list.splice(i,1); break;
+      case 'up':
+        if (i>0) [list[i-1],list[i]] = [list[i],list[i-1]]; break;
+      case 'down':
+        if (i<list.length-1) [list[i+1],list[i]] = [list[i],list[i+1]]; break;
+      case 'dup':
+        list.splice(i+1, 0, JSON.parse(JSON.stringify(list[i]))); break;
+    }
+    saveDraft(); render();
+  }
+});
+main.addEventListener('change', e=>{
+  const el = e.target;
+  if (el.dataset.upload && el.files && el.files[0]) {
+    uploadImage(el.files[0], el.dataset.upload);
+    el.value = '';
+  }
+});
+
+/* ---------- 設定 ---------- */
+function saveSettings(){
+  settings.token = document.getElementById('setToken').value.trim();
+  settings.owner = document.getElementById('setOwner').value.trim();
+  settings.repo = document.getElementById('setRepo').value.trim();
+  settings.branch = document.getElementById('setBranch').value.trim() || 'main';
+  localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+  toast('設定を保存しました');
+}
+async function testConnection(){
+  saveSettings();
+  try {
+    const res = await fetch('https://api.github.com/user', { headers: ghHeaders() });
+    if (!res.ok) throw new Error(`認証エラー (${res.status})`);
+    const u = await res.json();
+    const repo = await fetch(apiBase(), { headers: ghHeaders() });
+    if (!repo.ok) throw new Error(`リポジトリにアクセスできません (${repo.status})`);
+    toast(`✅ 接続OK: ${u.login} として ${settings.owner}/${settings.repo} にアクセスできます`);
+  } catch(e) { toast(e.message, true); }
+}
+
+/* ---------- 起動 ---------- */
+(async function init(){
+  const draft = localStorage.getItem(LS_DRAFT);
+  if (draft) {
+    try { state = JSON.parse(draft); } catch(e){ state = null; }
+  }
+  render();
+  if (state) {
+    setStatus('前回の下書きを開いています。公開するには「🚀 公開する」／最新の公開版に戻すには「↺ 公開版を読み込む」');
+  } else {
+    try {
+      state = extractContent(await fetchPublishedHtml());
+      localStorage.setItem(LS_DRAFT, JSON.stringify(state));
+      render();
+      setStatus('公開中のデータを読み込みました。編集すると自動で下書き保存されます。');
+    } catch(e) {
+      setStatus('公開版の読み込みに失敗しました。「🔐 接続設定」を確認してください。');
+    }
+  }
+})();
+</script>
+</body>
+</html>
