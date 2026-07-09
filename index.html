@@ -847,6 +847,13 @@ body{padding-bottom:80px}
     "backers": 142,
     "deadline": "2026-09-30T23:59:59+09:00"
   },
+  "dataSource": {
+    "url": "",
+    "baseAmount": 0,
+    "baseBackers": 0,
+    "wallFromSheet": true,
+    "wallLimit": 30
+  },
   "tabs": {
     "news": 12,
     "backers": 1116,
@@ -1099,6 +1106,7 @@ document.getElementById('tabCommentsCount').textContent = yen(CONTENT.tabs.comme
 /* ---------- ストーリー本文 ---------- */
 function renderBlock(b){
   switch(b.type){
+    case 'rich':    return b.html;
     case 'h2':      return `<h2>${esc(b.text)}</h2>`;
     case 'h3':      return `<h3>${esc(b.text)}</h3>`;
     case 'p':       return `<p>${b.html}</p>`;
@@ -1205,14 +1213,17 @@ document.querySelectorAll('.faq__q').forEach(q=>{
 
 /* ---------- 支援者壁 ---------- */
 document.getElementById('backersNote').textContent = CONTENT.backersWall.note;
-document.getElementById('backerGrid').innerHTML = CONTENT.backersWall.items.map(b=>`
-  <div class="backer">
-    <div class="backer__avatar">${esc(String(b.name).charAt(0))}</div>
-    <div>
-      <p class="backer__name">${esc(b.name)}</p>
-      <p class="backer__amount">¥${yen(b.amount)} 支援</p>
-    </div>
-  </div>`).join('');
+function renderWall(items){
+  document.getElementById('backerGrid').innerHTML = items.map(b=>`
+    <div class="backer">
+      <div class="backer__avatar">${esc(String(b.name).charAt(0))}</div>
+      <div>
+        <p class="backer__name">${esc(b.name)}</p>
+        <p class="backer__amount">¥${yen(b.amount)} 支援</p>
+      </div>
+    </div>`).join('');
+}
+renderWall(CONTENT.backersWall.items);
 
 /* ---------- フッター ---------- */
 document.getElementById('footerCols').innerHTML =
@@ -1231,7 +1242,6 @@ document.querySelectorAll('[data-slot="goalText"]').forEach(el=>{
 /* ============================================================
    カウンタアニメーション(達成額/支援者/達成率)
    ============================================================ */
-const rate = Math.round(CONFIG.amount / CONFIG.goal * 100);
 function animateCount(el, target){
   const duration = 1500;
   const start = performance.now();
@@ -1243,15 +1253,72 @@ function animateCount(el, target){
   }
   requestAnimationFrame(step);
 }
-document.querySelectorAll('[data-counter="amount"]').forEach(el => animateCount(el, CONFIG.amount));
-document.querySelectorAll('[data-counter="backers"]').forEach(el => animateCount(el, CONFIG.backers));
-document.querySelectorAll('[data-counter="rate"]').forEach(el => animateCount(el, rate));
+function renderStats(amount, backers){
+  const rate = Math.round(amount / CONFIG.goal * 100);
+  document.querySelectorAll('[data-counter="amount"]').forEach(el => animateCount(el, amount));
+  document.querySelectorAll('[data-counter="backers"]').forEach(el => animateCount(el, backers));
+  document.querySelectorAll('[data-counter="rate"]').forEach(el => animateCount(el, rate));
+  setTimeout(() => {
+    const pct = Math.min(rate, 100) + '%';
+    document.querySelectorAll('#progressBar, #progressBarSide').forEach(el => el.style.width = pct);
+  }, 200);
+}
+renderStats(CONFIG.amount, CONFIG.backers);
 
-/* プログレスバー */
-setTimeout(() => {
-  const pct = Math.min(rate, 100) + '%';
-  document.querySelectorAll('#progressBar, #progressBarSide').forEach(el => el.style.width = pct);
-}, 200);
+/* ============================================================
+   MyASP連携: スプレッドシート等から支援額・支援者を自動反映
+   （dataSource.url が設定されている場合のみ動作。
+     形式1: 公開CSV  … A列=お名前, B列=金額（1支援=1行）
+     形式2: JSON     … {"supporters":[{"name":"…","amount":10000},…]}
+                        または [["名前",金額],…] ）
+   ============================================================ */
+function splitCsvLine(line){
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++){
+    const c = line[i];
+    if (q){ if (c === '"'){ if (line[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ','){ out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+function parseSupporters(text){
+  let rows = [];
+  try {
+    const j = JSON.parse(text);
+    const arr = Array.isArray(j) ? j : (j.supporters || []);
+    rows = arr.map(r => Array.isArray(r)
+      ? { name: String(r[0]||'匿名'), amount: Number(String(r[1]).replace(/[^0-9.-]/g,'')) || 0 }
+      : { name: String(r.name||'匿名'), amount: Number(String(r.amount).replace(/[^0-9.-]/g,'')) || 0 });
+  } catch(e) {
+    rows = text.trim().split(/\r?\n/).map(line => {
+      const c = splitCsvLine(line);
+      return { name: String(c[0]||'').trim() || '匿名',
+               amount: Number(String(c[1]||'').replace(/[^0-9.-]/g,'')) || 0 };
+    });
+  }
+  return rows.filter(r => r.amount > 0);
+}
+async function applyDataSource(){
+  const ds = CONTENT.dataSource;
+  if (!ds || !ds.url) return;
+  try {
+    const url = ds.url + (ds.url.includes('?') ? '&' : '?') + 'nc=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const rows = parseSupporters(await res.text());
+    const sum = rows.reduce((s,r) => s + r.amount, 0);
+    renderStats(Number(ds.baseAmount||0) + sum, Number(ds.baseBackers||0) + rows.length);
+    if (ds.wallFromSheet && rows.length){
+      renderWall(rows.slice(-1 * (Number(ds.wallLimit)||30)).reverse());
+    }
+  } catch(e) {
+    /* 取得失敗時は手動入力の数値のまま表示 */
+  }
+}
+applyDataSource();
 
 /* カウントダウン(残り時間) */
 function updateCountdown(){

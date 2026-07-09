@@ -1,0 +1,47 @@
+# ============================================================
+# 自社サーバーへの自動デプロイ
+#
+# 編集アプリで「🚀公開」→ GitHubに保存 → このワークフローが
+# 自社サーバーへFTPで自動アップロード、という流れになります。
+#
+# ■ 有効化の手順（管理者・1回だけ）
+# 1) GitHubリポジトリの Settings → Secrets and variables → Actions
+#    → [Secrets] タブで以下の3つを追加
+#       FTP_SERVER   … FTPサーバー名（例: ftp.example.com）
+#       FTP_USERNAME … FTPユーザー名
+#       FTP_PASSWORD … FTPパスワード
+# 2) 同じ画面の [Variables] タブで以下を追加
+#       DEPLOY_ENABLED    … true
+#       DEPLOY_SERVER_DIR … アップロード先フォルダ（例: /public_html/fund/）
+# 3) 以後、公開のたびに自動でサーバーへ反映されます
+#    （editor-config.php はサーバー上にのみ存在するため上書きされません）
+# ============================================================
+name: 自社サーバーへ自動デプロイ
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ftp-deploy:
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v4
+
+      - name: FTPアップロード
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ vars.DEPLOY_SERVER_DIR || './' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            old-demo/**
+            docs/**
+            README.md

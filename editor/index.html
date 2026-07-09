@@ -63,7 +63,7 @@ button{font-family:inherit;cursor:pointer}
   margin-bottom:2px;
 }
 .sidenav button.on{background:var(--primary-light);color:var(--primary-dark);font-weight:700}
-.main{flex-grow:1;padding:24px;max-width:860px}
+.main{flex-grow:1;padding:24px;max-width:900px}
 @media(max-width:720px){
   .wrap{flex-direction:column}
   .sidenav{width:100%;display:flex;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border);padding:8px}
@@ -121,6 +121,7 @@ button{font-family:inherit;cursor:pointer}
 .add-row{
   display:flex;gap:8px;align-items:center;flex-wrap:wrap;
   padding:12px;border:1.5px dashed var(--border);border-radius:var(--radius);
+  margin-bottom:14px;background:#fff;
 }
 .add-btn{
   background:var(--primary);color:#fff;border:none;border-radius:8px;
@@ -139,6 +140,47 @@ button{font-family:inherit;cursor:pointer}
 }
 .thumb{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
 
+/* ---------- リッチエディタ（WYSIWYG） ---------- */
+.wys-bar{
+  display:flex;flex-wrap:wrap;gap:4px;align-items:center;
+  padding:8px;background:#F0F2EE;
+  border:1px solid var(--border);border-bottom:none;
+  border-radius:8px 8px 0 0;
+  position:sticky;top:52px;z-index:10;
+}
+.wys-bar button,.wys-bar select{
+  border:1px solid var(--border);background:#fff;border-radius:6px;
+  padding:5px 9px;font-size:12.5px;min-height:30px;
+}
+.wys-bar button:hover{background:var(--primary-light)}
+.tb-color{
+  display:inline-flex;align-items:center;gap:3px;
+  border:1px solid var(--border);background:#fff;border-radius:6px;
+  padding:2px 6px;font-size:12px;min-height:30px;cursor:pointer;
+}
+.tb-color input{width:24px;height:22px;border:none;padding:0;background:none;cursor:pointer}
+.wys{
+  background:#fff;border:1px solid var(--border);
+  border-radius:0 0 8px 8px;
+  padding:16px 20px;min-height:120px;
+  line-height:1.8;font-size:15px;
+  overflow-wrap:break-word;
+}
+.wys:focus{outline:2px solid var(--primary);outline-offset:-2px}
+.wys h2{font-size:22px;padding-left:12px;border-left:5px solid var(--accent);margin:24px 0 12px;line-height:1.4}
+.wys h3{font-size:17px;color:var(--primary);margin:20px 0 8px}
+.wys p{margin:0 0 12px}
+.wys ul{padding-left:1.5em}
+.wys .lead-box{background:#FBE6DC;border-radius:10px;padding:16px;color:#C95A36;font-weight:600;margin:16px 0}
+.wys blockquote{background:#FFFEF7;border-left:4px solid #F4A261;padding:12px 16px;color:#7B6A3E;margin:16px 0;border-radius:0 8px 8px 0}
+.wys img{max-width:100%;border-radius:10px}
+.wys figure{margin:16px 0}
+.wys .figure{background:linear-gradient(135deg,#FCE7D8,#F4D4B5);border-radius:10px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#8B5A3C;font-size:13px;font-weight:600;overflow:hidden}
+.wys .figure img{width:100%;height:100%;object-fit:cover}
+.wys .ph-note{white-space:pre-line;text-align:center}
+.wys figcaption{text-align:center;font-size:12px;color:var(--muted);margin-top:6px}
+.wys .btn-primary{background:var(--accent);color:#fff;border-radius:8px;text-decoration:none;font-weight:700}
+
 /* プレビューモーダル */
 .pv{
   position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;
@@ -147,9 +189,10 @@ button{font-family:inherit;cursor:pointer}
 .pv.on{display:flex}
 .pv__bar{
   background:#1A1A1A;color:#fff;padding:8px 16px;
-  display:flex;gap:12px;align-items:center;font-size:13px;
+  display:flex;gap:12px;align-items:center;font-size:13px;flex-wrap:wrap;
 }
-.pv__bar button{margin-left:auto}
+.pv__bar .sp-note{opacity:.7}
+.pv__bar button:last-child{margin-left:auto}
 .pv iframe{flex-grow:1;border:none;background:#fff;width:100%}
 .pv__frame-wrap{flex-grow:1;display:flex;justify-content:center;background:#333;overflow:hidden}
 .pv__frame-wrap.sp iframe{max-width:390px}
@@ -165,8 +208,9 @@ button{font-family:inherit;cursor:pointer}
 
 details.help{margin:10px 0;font-size:12.5px;color:var(--muted)}
 details.help summary{cursor:pointer;color:var(--primary);font-weight:700}
-details.help ol{padding-left:1.4em;margin:8px 0}
+details.help ol,details.help ul{padding-left:1.4em;margin:8px 0}
 code{background:#eef0ec;border-radius:4px;padding:1px 6px;font-size:12px}
+.result-box{background:#F0F7F2;border:1px solid #CBE3D3;border-radius:8px;padding:12px 14px;font-size:13px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -177,7 +221,7 @@ code{background:#eef0ec;border-radius:4px;padding:1px 6px;font-size:12px}
   <button class="tb-btn" onclick="openPreview()">👁 プレビュー</button>
   <button class="tb-btn tb-btn--publish" onclick="publish()">🚀 公開する</button>
 </div>
-<div class="status-line" id="statusLine">下書きの状態: 読み込み中…</div>
+<div class="status-line" id="statusLine">読み込み中…</div>
 
 <div class="wrap">
   <nav class="sidenav" id="sidenav"></nav>
@@ -187,7 +231,7 @@ code{background:#eef0ec;border-radius:4px;padding:1px 6px;font-size:12px}
 <!-- プレビュー -->
 <div class="pv" id="pv">
   <div class="pv__bar">
-    <strong>プレビュー</strong>（未公開の下書きを表示しています）
+    <strong>プレビュー</strong><span class="sp-note">（未公開の下書きを表示中）</span>
     <button class="tb-btn" onclick="setPvMode('pc')">💻 PC</button>
     <button class="tb-btn" onclick="setPvMode('sp')">📱 スマホ</button>
     <button class="tb-btn" onclick="closePreview()">✕ 閉じる</button>
@@ -201,14 +245,20 @@ code{background:#eef0ec;border-radius:4px;padding:1px 6px;font-size:12px}
 /* ============================================================
    設定
    ============================================================ */
-const DEFAULT_SETTINGS = { token:'', owner:'o-arakawa', repo:'oda-crowdfunding', branch:'main' };
+const DEFAULT_SETTINGS = {
+  mode: 'token',            // 'token' = GitHub直結 / 'proxy' = 自社サーバー経由
+  token: '',
+  owner: 'o-arakawa', repo: 'oda-crowdfunding', branch: 'main',
+  proxyUrl: '', proxyPass: '',
+  siteUrl: 'https://o-arakawa.github.io/oda-crowdfunding/'
+};
 const LS_DRAFT = 'fd_editor_draft_v1';
 const LS_SETTINGS = 'fd_editor_settings_v1';
 const CONTENT_RE = new RegExp('(<script type="application\\/json" id="content-data">)([\\s\\S]*?)(<\\/' + 'script>)');
 
 let settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}'));
-let state = null;            // 編集中のコンテンツJSON
-let publishedHtmlCache = ''; // プレビュー・公開に使うHTML全文
+let state = null;
+let publishedHtmlCache = '';
 let currentTab = 'basic';
 
 const TABS = [
@@ -218,6 +268,7 @@ const TABS = [
   ['rewards','🎁 リターン'],
   ['faq','❓ FAQ'],
   ['backers','👥 支援者ウォール'],
+  ['myasp','🔗 MyASP連携'],
   ['footer','🦶 フッター'],
   ['settings','🔐 接続設定'],
 ];
@@ -252,16 +303,62 @@ function setPath(obj, path, val){
   const target = parts.reduce((o,k)=> o[k], obj);
   target[last] = val;
 }
-function pagesUrl(){ return `https://${settings.owner}.github.io/${settings.repo}/`; }
+function siteUrl(){
+  let u = (settings.siteUrl || '').trim() || `https://${settings.owner}.github.io/${settings.repo}/`;
+  if (!u.endsWith('/')) u += '/';
+  return u;
+}
 function apiBase(){ return `https://api.github.com/repos/${settings.owner}/${settings.repo}`; }
 function ghHeaders(extra){
   const h = Object.assign({ 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' }, extra||{});
   if (settings.token) h['Authorization'] = 'Bearer ' + settings.token.trim();
   return h;
 }
+async function proxyCall(action, extra){
+  if (!settings.proxyUrl) throw new Error('接続設定で「中継APIのURL」を設定してください');
+  const res = await fetch(settings.proxyUrl, {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json' },
+    body: JSON.stringify(Object.assign({ password: settings.proxyPass, action }, extra || {}))
+  });
+  const d = await res.json().catch(()=>({}));
+  if (!res.ok) throw new Error(d.error || `サーバーエラー (${res.status})`);
+  return d;
+}
+
+/* ---------- CSV/JSON 解析（サイト側と同一ロジック） ---------- */
+function splitCsvLine(line){
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++){
+    const c = line[i];
+    if (q){ if (c === '"'){ if (line[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ','){ out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+function parseSupporters(text){
+  let rows = [];
+  try {
+    const j = JSON.parse(text);
+    const arr = Array.isArray(j) ? j : (j.supporters || []);
+    rows = arr.map(r => Array.isArray(r)
+      ? { name: String(r[0]||'匿名'), amount: Number(String(r[1]).replace(/[^0-9.-]/g,'')) || 0 }
+      : { name: String(r.name||'匿名'), amount: Number(String(r.amount).replace(/[^0-9.-]/g,'')) || 0 });
+  } catch(e) {
+    rows = text.trim().split(/\r?\n/).map(line => {
+      const c = splitCsvLine(line);
+      return { name: String(c[0]||'').trim() || '匿名',
+               amount: Number(String(c[1]||'').replace(/[^0-9.-]/g,'')) || 0 };
+    });
+  }
+  return rows.filter(r => r.amount > 0);
+}
 
 /* ============================================================
-   下書きの保存・読込
+   下書きの保存・読込・正規化
    ============================================================ */
 let saveTimer = null;
 function saveDraft(){
@@ -273,11 +370,57 @@ function saveDraft(){
 }
 function setStatus(msg){ document.getElementById('statusLine').textContent = msg; }
 
+/* 旧形式のストーリー（h2/p/図…のブロック）を自由編集(rich)へ自動変換 */
+const SPECIAL_TYPES = ['numbers','owner','funds','schedule','stretch'];
+function blockToHtml(b){
+  switch(b.type){
+    case 'h2': return `<h2>${esc(b.text)}</h2>`;
+    case 'h3': return `<h3>${esc(b.text)}</h3>`;
+    case 'p': return `<p>${b.html}</p>`;
+    case 'leadbox': return `<div class="lead-box">${b.html}</div>`;
+    case 'quote': return `<blockquote>${b.html}</blockquote>`;
+    case 'list': return `<ul>${(b.items||[]).map(i=>`<li>${i}</li>`).join('')}</ul>`;
+    case 'figure':
+      return `<figure><div class="figure">${
+        b.image ? `<img src="${esc(b.image.match(/^https?:/)? b.image : siteUrl()+b.image)}" alt="">`
+                : `<div class="ph-note">${esc(b.note||'')}</div>`
+      }</div>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`;
+    case 'cta':
+      return `<p style="text-align:center;margin:32px 0 16px;"><a href="${esc(b.href||'#rewards')}" class="btn-primary" style="display:inline-block;width:auto;padding:16px 32px;">${esc(b.text||'')}</a></p>`;
+    default: return '';
+  }
+}
+function normalizeState(){
+  if (!state) return;
+  if (!state.dataSource) state.dataSource = { url:'', baseAmount:0, baseBackers:0, wallFromSheet:true, wallLimit:30 };
+  if (Array.isArray(state.story)){
+    const out = []; let buf = '';
+    for (const b of state.story){
+      if (b.type === 'rich'){
+        if (buf){ out.push({type:'rich', html:buf}); buf=''; }
+        out.push(b);
+      } else if (SPECIAL_TYPES.includes(b.type)){
+        if (buf){ out.push({type:'rich', html:buf}); buf=''; }
+        out.push(b);
+      } else {
+        buf += blockToHtml(b) + '\n';
+      }
+    }
+    if (buf) out.push({type:'rich', html:buf});
+    state.story = out;
+  }
+}
+
 async function fetchPublishedHtml(){
-  const res = await fetch(`${apiBase()}/contents/index.html?ref=${settings.branch}&t=${Date.now()}`,
-    { headers: ghHeaders({ 'Accept':'application/vnd.github.raw+json' }) });
-  if (!res.ok) throw new Error(`サイトHTMLの取得に失敗 (${res.status})`);
-  const text = await res.text();
+  let text;
+  if (settings.mode === 'proxy' && settings.proxyUrl){
+    text = (await proxyCall('get')).html;
+  } else {
+    const res = await fetch(`${apiBase()}/contents/index.html?ref=${settings.branch}&t=${Date.now()}`,
+      { headers: ghHeaders({ 'Accept':'application/vnd.github.raw+json' }) });
+    if (!res.ok) throw new Error(`サイトHTMLの取得に失敗 (${res.status})`);
+    text = await res.text();
+  }
   publishedHtmlCache = text;
   return text;
 }
@@ -286,12 +429,12 @@ function extractContent(html){
   if (!m) throw new Error('HTML内にコンテンツデータが見つかりません');
   return JSON.parse(m[2]);
 }
-
 async function loadPublishedIntoDraft(){
   if (state && !confirm('現在の下書きを破棄して、公開中のデータを読み込み直しますか？')) return;
   try {
     setStatus('公開版を読み込み中…');
     state = extractContent(await fetchPublishedHtml());
+    normalizeState();
     localStorage.setItem(LS_DRAFT, JSON.stringify(state));
     render();
     setStatus('公開中のデータを読み込みました。');
@@ -303,38 +446,43 @@ async function loadPublishedIntoDraft(){
 }
 
 /* ============================================================
-   公開（GitHubへコミット → Pagesが自動再構築）
+   公開
    ============================================================ */
 async function publish(){
-  if (!settings.token) { currentTab='settings'; render(); toast('先に「🔐 接続設定」でアクセストークンを設定してください', true); return; }
-  if (!confirm(`本番サイトに公開します。よろしいですか？\n\n反映先: ${pagesUrl()}\n（反映まで1〜2分かかります）`)) return;
+  if (settings.mode === 'proxy'){
+    if (!settings.proxyUrl || !settings.proxyPass){ currentTab='settings'; render(); toast('「🔐 接続設定」で中継APIのURLとパスワードを設定してください', true); return; }
+  } else if (!settings.token){
+    currentTab='settings'; render(); toast('「🔐 接続設定」でアクセストークンを設定してください', true); return;
+  }
+  if (!confirm(`本番サイトに公開します。よろしいですか？\n\n反映先: ${siteUrl()}\n（反映まで1〜2分かかります）`)) return;
   try {
     setStatus('公開処理中…');
-    // 1) 最新のindex.htmlとSHAを取得
-    const res = await fetch(`${apiBase()}/contents/index.html?ref=${settings.branch}&t=${Date.now()}`, { headers: ghHeaders() });
-    if (!res.ok) throw new Error(`現行ファイルの取得に失敗 (${res.status})`);
-    const file = await res.json();
-    const html = b64decodeUtf8(file.content);
-    // 2) コンテンツ部分を差し替え
     const jsonText = JSON.stringify(state, null, 2).replace(/<\//g, '<\\/');
-    if (!CONTENT_RE.test(html)) throw new Error('HTML内にコンテンツデータ枠が見つかりません');
-    const newHtml = html.replace(CONTENT_RE, (m, a, b, c) => a + '\n' + jsonText + '\n' + c);
-    // 3) コミット
-    const put = await fetch(`${apiBase()}/contents/index.html`, {
-      method: 'PUT',
-      headers: ghHeaders({ 'Content-Type':'application/json' }),
-      body: JSON.stringify({
-        message: `編集アプリから更新 (${new Date().toLocaleString('ja-JP')})`,
-        content: b64encodeUtf8(newHtml),
-        sha: file.sha,
-        branch: settings.branch
-      })
-    });
-    if (!put.ok) {
-      const err = await put.json().catch(()=>({}));
-      throw new Error(`公開に失敗 (${put.status}) ${err.message||''}`);
+    if (settings.mode === 'proxy'){
+      await proxyCall('publish', { content: jsonText });
+    } else {
+      const res = await fetch(`${apiBase()}/contents/index.html?ref=${settings.branch}&t=${Date.now()}`, { headers: ghHeaders() });
+      if (!res.ok) throw new Error(`現行ファイルの取得に失敗 (${res.status})`);
+      const file = await res.json();
+      const html = b64decodeUtf8(file.content);
+      if (!CONTENT_RE.test(html)) throw new Error('HTML内にコンテンツデータ枠が見つかりません');
+      const newHtml = html.replace(CONTENT_RE, (m, a, b, c) => a + '\n' + jsonText + '\n' + c);
+      const put = await fetch(`${apiBase()}/contents/index.html`, {
+        method: 'PUT',
+        headers: ghHeaders({ 'Content-Type':'application/json' }),
+        body: JSON.stringify({
+          message: `編集アプリから更新 (${new Date().toLocaleString('ja-JP')})`,
+          content: b64encodeUtf8(newHtml),
+          sha: file.sha,
+          branch: settings.branch
+        })
+      });
+      if (!put.ok) {
+        const err = await put.json().catch(()=>({}));
+        throw new Error(`公開に失敗 (${put.status}) ${err.message||''}`);
+      }
     }
-    publishedHtmlCache = newHtml;
+    publishedHtmlCache = '';
     setStatus('✅ 公開しました！サイトへの反映まで1〜2分お待ちください。');
     toast('🚀 公開しました！反映まで1〜2分かかります');
   } catch(e) {
@@ -346,32 +494,41 @@ async function publish(){
 /* ============================================================
    画像アップロード
    ============================================================ */
-async function uploadImage(file, bindPath){
-  if (!settings.token) { toast('画像アップロードには「🔐 接続設定」のトークンが必要です', true); return; }
-  if (file.size > 3 * 1024 * 1024 && !confirm('3MBを超える画像です。表示が遅くなる場合があります。続けますか？')) return;
+async function uploadImageFile(file){
+  if (file.size > 3 * 1024 * 1024 && !confirm('3MBを超える画像です。表示が遅くなる場合があります。続けますか？')) return null;
+  const b64 = await new Promise((ok, ng) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(',')[1]);
+    r.onerror = ng;
+    r.readAsDataURL(file);
+  });
+  const safe = file.name.replace(/[^A-Za-z0-9._-]/g, '_');
+  if (settings.mode === 'proxy'){
+    const d = await proxyCall('upload', { filename: safe, base64: b64 });
+    return d.path;
+  }
+  if (!settings.token){ toast('画像アップロードには「🔐 接続設定」が必要です', true); return null; }
+  const path = `images/${Date.now()}-${safe}`;
+  const res = await fetch(`${apiBase()}/contents/${path}`, {
+    method: 'PUT',
+    headers: ghHeaders({ 'Content-Type':'application/json' }),
+    body: JSON.stringify({ message: `画像アップロード: ${safe}`, content: b64, branch: settings.branch })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(()=>({}));
+    throw new Error(`アップロード失敗 (${res.status}) ${err.message||''}`);
+  }
+  return path;
+}
+async function uploadToField(file, bindPath){
   try {
     toast('画像をアップロード中…');
-    const b64 = await new Promise((ok, ng) => {
-      const r = new FileReader();
-      r.onload = () => ok(String(r.result).split(',')[1]);
-      r.onerror = ng;
-      r.readAsDataURL(file);
-    });
-    const safe = file.name.replace(/[^A-Za-z0-9._-]/g, '_');
-    const path = `images/${Date.now()}-${safe}`;
-    const res = await fetch(`${apiBase()}/contents/${path}`, {
-      method: 'PUT',
-      headers: ghHeaders({ 'Content-Type':'application/json' }),
-      body: JSON.stringify({ message: `画像アップロード: ${safe}`, content: b64, branch: settings.branch })
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(()=>({}));
-      throw new Error(`アップロード失敗 (${res.status}) ${err.message||''}`);
-    }
+    const path = await uploadImageFile(file);
+    if (!path) return;
     setPath(state, bindPath, path);
     saveDraft(); render();
     toast('✅ 画像をアップロードしました（公開すると本番にも反映）');
-  } catch(e) { toast(e.message, true); }
+  } catch(e){ toast(e.message, true); }
 }
 
 /* ============================================================
@@ -382,7 +539,7 @@ async function openPreview(){
     if (!publishedHtmlCache) await fetchPublishedHtml();
     const jsonText = JSON.stringify(state, null, 2).replace(/<\//g, '<\\/');
     let html = publishedHtmlCache.replace(CONTENT_RE, (m, a, b, c) => a + '\n' + jsonText + '\n' + c);
-    html = html.replace(/<head>/i, `<head><base href="${pagesUrl()}">`);
+    html = html.replace(/<head>/i, `<head><base href="${siteUrl()}">`);
     document.getElementById('pvFrame').srcdoc = html;
     document.getElementById('pv').classList.add('on');
   } catch(e) { toast('プレビュー生成に失敗: ' + e.message, true); }
@@ -398,7 +555,6 @@ const TEMPLATES = {
   numbersItem: () => ({ value:'0', label:'ラベル' }),
   scheduleItem: () => ({ date:'2026年◯月', title:'タイトル', desc:'' }),
   stretchItem: () => ({ amount:'◯◯万', title:'タイトル', label:'', status:'未達' }),
-  listItem: () => '新しい項目',
   faqItem: () => ({ q:'新しい質問', a:'回答を入力してください。' }),
   backerItem: () => ({ name:'お名前', amount:3000 }),
   linkItem: () => ({ label:'リンク名', href:'#' }),
@@ -409,26 +565,18 @@ const TEMPLATES = {
   }),
   storyBlock: (t) => {
     switch(t){
-      case 'h2': return { type:'h2', text:'新しい見出し' };
-      case 'h3': return { type:'h3', text:'新しい小見出し' };
-      case 'p': return { type:'p', html:'本文を入力してください。' };
-      case 'leadbox': return { type:'leadbox', html:'強調したいメッセージ' };
-      case 'quote': return { type:'quote', html:'引用文<br>— 出典' };
-      case 'figure': return { type:'figure', image:'', note:'📷 写真(差し替え枠)', caption:'' };
-      case 'list': return { type:'list', items:['項目1','項目2'] };
+      case 'rich': return { type:'rich', html:'<p>ここに文章を入力してください。</p>' };
       case 'numbers': return { type:'numbers', items:[{value:'0',label:'ラベル'},{value:'0',label:'ラベル'},{value:'0',label:'ラベル'}] };
       case 'owner': return { type:'owner', avatarText:'織', image:'', name:'お名前', title:'肩書き' };
       case 'funds': return { type:'funds', rows:[{label:'項目',amount:0}] };
       case 'schedule': return { type:'schedule', items:[TEMPLATES.scheduleItem()] };
       case 'stretch': return { type:'stretch', items:[TEMPLATES.stretchItem()] };
-      case 'cta': return { type:'cta', text:'リターンを見る →', href:'#rewards' };
     }
   }
 };
-const BLOCK_NAMES = {
-  h2:'大見出し', h3:'小見出し', p:'段落(文章)', leadbox:'強調ボックス', quote:'引用',
-  figure:'画像', list:'箇条書き', numbers:'数字ハイライト', owner:'オーナー紹介',
-  funds:'資金使途の表', schedule:'スケジュール', stretch:'ストレッチゴール', cta:'ボタン'
+const SPECIAL_NAMES = {
+  numbers:'数字ハイライト', owner:'オーナー紹介', funds:'資金使途の表',
+  schedule:'スケジュール', stretch:'ストレッチゴール'
 };
 
 /* ============================================================
@@ -459,16 +607,17 @@ function selectBox(label, path, options){
   return `<div class="field"><label>${esc(label)}</label>
     <select data-bind="${path}">${options.map(([val,name])=>`<option value="${esc(val)}" ${val===v?'selected':''}>${esc(name)}</option>`).join('')}</select></div>`;
 }
-function imageField(label, path, notePath){
+function imageField(label, path){
   const v = getPath(state, path);
+  const src = v ? (String(v).match(/^https?:/) ? v : siteUrl()+v) : '';
   return `<div class="field"><label>${esc(label)}</label>
     <div class="upload-row">
-      ${v?`<img class="thumb" src="${esc(pagesUrl()+v)}" onerror="this.style.display='none'">`:''}
+      ${v?`<img class="thumb" src="${esc(src)}" onerror="this.style.display='none'">`:''}
       <input type="text" data-bind="${path}" value="${esc(v||'')}" placeholder="空欄=プレースホルダー表示">
       <button class="upload-btn" data-upload-btn="${path}">📤 画像を選ぶ</button>
       <input type="file" accept="image/*" data-upload="${path}" style="display:none">
     </div>
-    <div class="hint">「画像を選ぶ」→自動でGitHubにアップロードされ、URLが入ります。${notePath?'画像が無いときは下の代替テキストが表示されます。':''}</div>
+    <div class="hint">「画像を選ぶ」→自動でアップロードされ、URLが入ります。</div>
   </div>`;
 }
 function ctrls(list, i){
@@ -481,14 +630,19 @@ function ctrls(list, i){
 }
 
 /* ============================================================
-   各セクションの描画
+   セクション: 基本設定 / ヒーロー
    ============================================================ */
 function sectionBasic(){
+  const ds = state.dataSource || {};
+  const dsNote = ds.url
+    ? `<div class="hint">⚠️ 現在「🔗 MyASP連携」が有効なため、支援額・支援者数はスプレッドシートから自動計算され、下の手入力値の代わりに表示されます。</div>`
+    : '';
   return `
   <div class="panel"><h2>⚙️ 基本設定（金額・期日）</h2>
+    ${dsNote}
     <div class="row2">
       ${input('目標金額（円）','config.goal',{type:'number',dataType:'number'})}
-      ${input('現在の支援額（円）','config.amount',{type:'number',dataType:'number',hint:'※決済と自動連動するまでは手動更新'})}
+      ${input('現在の支援額（円）','config.amount',{type:'number',dataType:'number',hint:'MyASP連携が無効のときに表示される値'})}
     </div>
     <div class="row2">
       ${input('支援者数（人）','config.backers',{type:'number',dataType:'number'})}
@@ -520,26 +674,58 @@ function sectionHero(){
     ${input('バッジ（カテゴリ表示）','hero.badge')}
     ${textarea('メインタイトル','hero.title',{hint:'改行したい位置に <code>&lt;br&gt;</code> を入れます'})}
     ${textarea('リード文','hero.lead',{hint:'改行は <code>&lt;br&gt;</code>'})}
-    ${imageField('メイン画像','hero.image', true)}
+    ${imageField('メイン画像','hero.image')}
     ${input('画像が無いときの表示テキスト','hero.imageNote')}
     ${input('動画URL（あれば▶ボタンが出ます）','hero.videoUrl',{placeholder:'https://youtu.be/...'})}
   </div>`;
 }
+
+/* ============================================================
+   セクション: ストーリー（リッチエディタ + 特別パーツ）
+   ============================================================ */
+function wysToolbar(i){
+  return `<div class="wys-bar">
+    <select data-tb="formatBlock" title="段落の種類">
+      <option value="">段落の種類</option>
+      <option value="p">本文</option>
+      <option value="h2">大見出し</option>
+      <option value="h3">小見出し</option>
+      <option value="blockquote">引用</option>
+    </select>
+    <select data-tb="fontSize" title="文字サイズ">
+      <option value="">文字サイズ</option>
+      <option value="2">小</option>
+      <option value="3">標準</option>
+      <option value="5">大</option>
+      <option value="6">特大</option>
+    </select>
+    <button data-tb="bold" title="太字"><b>B</b></button>
+    <button data-tb="underline" title="下線"><u>U</u></button>
+    <label class="tb-color" title="文字色">A<input type="color" data-tb="foreColor" value="#E8744D"></label>
+    <label class="tb-color" title="マーカー">🖍<input type="color" data-tb="hiliteColor" value="#FBE6DC"></label>
+    <button data-tb="justifyLeft" title="左寄せ">⯇</button>
+    <button data-tb="justifyCenter" title="中央寄せ">⯐</button>
+    <button data-tb="insertUnorderedList" title="箇条書き">• リスト</button>
+    <button data-tb="link" title="リンク">🔗</button>
+    <button data-tb="image" title="画像を挿入">🖼 画像</button>
+    <button data-tb="leadbox" title="強調ボックスを挿入">📣 強調枠</button>
+    <button data-tb="ctaBtn" title="ボタンを挿入">🔘 ボタン</button>
+    <button data-tb="removeFormat" title="装飾を消す">🧽</button>
+    <button data-tb="undo" title="元に戻す">↩</button>
+    <input type="file" accept="image/*" style="display:none" data-richimg="${i}">
+  </div>`;
+}
 function storyBlockCard(b, i){
   const list = 'story';
+  if (b.type === 'rich'){
+    return `<div class="item-card" style="padding:10px;">
+      <div class="item-card__head" style="margin-bottom:8px;"><span class="item-card__type">✍️ 文章（自由編集）</span>${ctrls(list, i)}</div>
+      ${wysToolbar(i)}
+      <div class="wys" contenteditable="true" data-bind="story.${i}.html" data-type="richhtml">${b.html}</div>
+    </div>`;
+  }
   let body = '';
   switch(b.type){
-    case 'h2': case 'h3':
-      body = input('見出しテキスト', `story.${i}.text`); break;
-    case 'p': case 'leadbox': case 'quote':
-      body = textarea('本文', `story.${i}.html`, {rows:3, hint:'太字は <code>&lt;strong&gt;文字&lt;/strong&gt;</code>、改行は <code>&lt;br&gt;</code>'}); break;
-    case 'figure':
-      body = imageField('画像', `story.${i}.image`, true)
-        + input('画像が無いときの表示テキスト', `story.${i}.note`)
-        + input('キャプション（写真の下の説明）', `story.${i}.caption`); break;
-    case 'list':
-      body = `<div class="field"><label>項目（1行に1つ）</label>
-        <textarea data-bind="story.${i}.items" data-type="lines" rows="4">${esc(b.items.join('\n'))}</textarea></div>`; break;
     case 'numbers':
       body = b.items.map((it,j)=>`<div class="sub-item"><div class="grow row2">
           ${input('数字', `story.${i}.items.${j}.value`)}
@@ -549,7 +735,7 @@ function storyBlockCard(b, i){
     case 'owner':
       body = input('お名前', `story.${i}.name`) + input('肩書き', `story.${i}.title`)
         + input('アバター文字（画像が無いとき）', `story.${i}.avatarText`)
-        + imageField('顔写真', `story.${i}.image`, true); break;
+        + imageField('顔写真', `story.${i}.image`); break;
     case 'funds':
       body = b.rows.map((r,j)=>`<div class="sub-item"><div class="grow row2">
           ${input('項目', `story.${i}.rows.${j}.label`)}
@@ -573,25 +759,30 @@ function storyBlockCard(b, i){
           ${input('タイトル', `story.${i}.items.${j}.title`)}
         </div><button class="icon-btn icon-btn--del" data-action="del" data-list="story.${i}.items" data-index="${j}">🗑</button></div>`).join('')
         + `<button class="add-btn add-btn--sub" data-add="story.${i}.items" data-template="stretchItem">＋ ゴールを追加</button>`; break;
-    case 'cta':
-      body = `<div class="row2">${input('ボタンの文字', `story.${i}.text`)}${input('リンク先', `story.${i}.href`)}</div>`; break;
   }
   return `<div class="item-card">
-    <div class="item-card__head"><span class="item-card__type">${BLOCK_NAMES[b.type]||b.type}</span>${ctrls(list, i)}</div>
+    <div class="item-card__head"><span class="item-card__type">📊 ${SPECIAL_NAMES[b.type]||b.type}</span>${ctrls(list, i)}</div>
     ${body}
   </div>`;
 }
 function sectionStory(){
   return `
   <div class="panel"><h2>📖 ストーリー本文</h2>
-    <p class="hint">上から順にページに表示されます。ブロック単位で編集・並べ替え・追加ができます。</p>
-    ${state.story.map(storyBlockCard).join('')}
-    <div class="add-row">
-      <select id="newBlockType">${Object.entries(BLOCK_NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
-      <button class="add-btn" data-add="story" data-template="storyBlock">＋ ブロックを追加</button>
-    </div>
+    <p class="hint">「✍️ 文章」ブロックはワープロのようにそのまま編集できます。文字を選択してから、上のボタンで見出し・色・サイズなどを変更。画像はカーソル位置に挿入されます。<br>
+    「📊 パーツ」（資金使途表・スケジュール等）は数値が崩れないようフォーム形式です。</p>
+  </div>
+  ${state.story.map(storyBlockCard).join('')}
+  <div class="add-row">
+    <button class="add-btn" data-add="story" data-template="storyBlock" data-block-type="rich">＋ 文章ブロックを追加</button>
+    <span style="color:var(--muted);font-size:12px;">／</span>
+    <select id="newBlockType">${Object.entries(SPECIAL_NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+    <button class="add-btn add-btn--sub" data-add="story" data-template="storyBlock">＋ パーツを追加</button>
   </div>`;
 }
+
+/* ============================================================
+   セクション: リターン / FAQ / 支援者 / フッター
+   ============================================================ */
 function rewardCard(r, i){
   return `<div class="item-card">
     <div class="item-card__head"><span class="item-card__type">リターン ${i+1}</span>${ctrls('rewards.items', i)}</div>
@@ -609,7 +800,7 @@ function rewardCard(r, i){
       ${input('バッジ文字（空欄=非表示）', `rewards.items.${i}.badge`, {placeholder:'例: 人気No.1'})}
       ${selectBox('バッジの色', `rewards.items.${i}.badgeType`, [['normal','オレンジ(標準)'],['popular','黄(人気)'],['soldout','グレー(完売)']])}
     </div>
-    ${imageField('カード画像', `rewards.items.${i}.image`, true)}
+    ${imageField('カード画像', `rewards.items.${i}.image`)}
     ${input('画像が無いときの表示テキスト', `rewards.items.${i}.imageNote`)}
     ${checkbox('カードを目立たせる（枠を強調）', `rewards.items.${i}.featured`)}
     ${checkbox('画像枠を緑にする（プレミアム用）', `rewards.items.${i}.imageGreen`)}
@@ -637,8 +828,13 @@ function sectionFaq(){
   </div>`;
 }
 function sectionBackers(){
+  const ds = state.dataSource || {};
+  const dsNote = (ds.url && ds.wallFromSheet)
+    ? `<div class="hint">⚠️ 現在「🔗 MyASP連携」が有効なため、支援者ウォールはスプレッドシートから自動生成されます（下のリストの代わりに表示）。</div>`
+    : '';
   return `
   <div class="panel"><h2>👥 支援者ウォール</h2>
+    ${dsNote}
     ${textarea('注記テキスト','backersWall.note',{rows:2})}
     ${state.backersWall.items.map((b,i)=>`<div class="sub-item"><div class="grow row2">
       ${input('お名前', `backersWall.items.${i}.name`)}
@@ -663,30 +859,121 @@ function sectionFooter(){
     <button class="add-btn add-btn--sub" data-add="footer.cols.${ci}.links" data-template="linkItem">＋ リンクを追加</button>
   </div>`).join('')}`;
 }
+
+/* ============================================================
+   セクション: MyASP連携
+   ============================================================ */
+function sectionMyasp(){
+  return `
+  <div class="panel"><h2>🔗 MyASP連携（支援額・支援者の自動反映）</h2>
+    <p class="hint">MyASPの決済データをGoogleスプレッドシートに集め、その公開URLを下に貼ると、
+    サイトの<strong>支援総額・支援者数・支援者ウォール</strong>が自動で更新されます（手入力不要）。
+    サイトが開かれるたびに最新データを取得します。</p>
+    ${input('データ取得URL（公開CSV または JSON）','dataSource.url',{placeholder:'https://docs.google.com/spreadsheets/d/…/pub?output=csv'})}
+    <div class="row2">
+      ${input('加算する既存支援額（円）','dataSource.baseAmount',{type:'number',dataType:'number',hint:'シート以前の支援分・銀行振込分などを合計に足します'})}
+      ${input('加算する既存支援者数（人）','dataSource.baseBackers',{type:'number',dataType:'number'})}
+    </div>
+    ${checkbox('支援者ウォールもシートから自動生成する', 'dataSource.wallFromSheet')}
+    ${input('ウォールの表示件数','dataSource.wallLimit',{type:'number',dataType:'number'})}
+    <button class="add-btn" onclick="testDataSource()">📡 テスト取得</button>
+    <div class="result-box" id="dsResult" style="display:none;"></div>
+    <details class="help">
+      <summary>セットアップ手順（MyASP → スプレッドシート → サイト）</summary>
+      <ol>
+        <li><strong>スプレッドシートを用意</strong>：A列=お名前（公開用ニックネーム）、B列=金額（数字のみ）。1支援=1行。</li>
+        <li><strong>MyASPと接続</strong>：MyASPの「決済完了時」の連携（Googleスプレッドシート連携／GAS Webhook／Zapier等）で、購入のたびに1行追加されるよう設定。</li>
+        <li><strong>シートを公開</strong>：Googleスプレッドシートで「ファイル → 共有 → ウェブに公開」→ 対象のシートを選び「カンマ区切り形式(.csv)」で公開 → 出てきたURLをコピー。</li>
+        <li>上の「データ取得URL」に貼り付け → <strong>📡 テスト取得</strong>で確認 → <strong>🚀 公開する</strong>。</li>
+      </ol>
+      <ul>
+        <li>金額の合計＋「加算する既存支援額」がサイトの支援総額として表示されます。</li>
+        <li>本名を載せたくない場合は、A列にニックネームを入れる運用にしてください（シートは誰でも閲覧できる状態になるため、<strong>個人情報は絶対に入れない</strong>）。</li>
+        <li>Google Apps Script で <code>{"supporters":[{"name":"...","amount":10000}]}</code> 形式のJSONを返すWebアプリURLでもOKです。</li>
+      </ul>
+    </details>
+  </div>`;
+}
+async function testDataSource(){
+  const box = document.getElementById('dsResult');
+  box.style.display = 'block';
+  const url = (state.dataSource.url||'').trim();
+  if (!url){ box.innerHTML = '❌ URLを入力してください'; return; }
+  box.innerHTML = '取得中…';
+  try {
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'nc=' + Date.now(), { cache:'no-store' });
+    if (!res.ok) throw new Error(`取得失敗 (${res.status})`);
+    const rows = parseSupporters(await res.text());
+    const sum = rows.reduce((s,r)=>s+r.amount,0);
+    const total = sum + Number(state.dataSource.baseAmount||0);
+    const backers = rows.length + Number(state.dataSource.baseBackers||0);
+    box.innerHTML = `✅ 取得成功：シート上 <strong>${rows.length}件</strong>・合計 <strong>¥${sum.toLocaleString('ja-JP')}</strong><br>`
+      + `サイト表示は 支援総額 <strong>¥${total.toLocaleString('ja-JP')}</strong> ／ 支援者 <strong>${backers}人</strong> になります<br>`
+      + `<span style="color:var(--muted)">直近: ${rows.slice(-3).reverse().map(r=>`${esc(r.name)}(¥${r.amount.toLocaleString('ja-JP')})`).join('、') || 'なし'}</span>`;
+  } catch(e){
+    box.innerHTML = '❌ ' + esc(e.message) + '<br><span style="color:var(--muted)">URLが「ウェブに公開」したCSVのURLか確認してください</span>';
+  }
+}
+
+/* ============================================================
+   セクション: 接続設定
+   ============================================================ */
 function sectionSettings(){
   return `
   <div class="panel"><h2>🔐 接続設定（初回のみ）</h2>
-    <p class="hint">公開・画像アップロードにはGitHubのアクセストークンが必要です。トークンは<strong>このブラウザの中にだけ</strong>保存され、外部には送られません（GitHubへの通信を除く）。</p>
-    <div class="field"><label>アクセストークン</label>
-      <input type="password" id="setToken" value="${esc(settings.token)}" placeholder="github_pat_... または ghp_...">
+    <div class="field"><label>接続方式</label>
+      <select id="setMode">
+        <option value="proxy" ${settings.mode==='proxy'?'selected':''}>🏢 自社サーバー経由（共通パスワード）— みんなで使う場合はこちら</option>
+        <option value="token" ${settings.mode==='token'?'selected':''}>🐙 GitHub直結（アクセストークン）— 管理者向け</option>
+      </select>
     </div>
-    <div class="row3">
-      <div class="field"><label>GitHubユーザー名</label><input type="text" id="setOwner" value="${esc(settings.owner)}"></div>
-      <div class="field"><label>リポジトリ名</label><input type="text" id="setRepo" value="${esc(settings.repo)}"></div>
-      <div class="field"><label>ブランチ</label><input type="text" id="setBranch" value="${esc(settings.branch)}"></div>
+
+    <div id="proxyFields" style="${settings.mode==='proxy'?'':'display:none;'}">
+      <div class="field"><label>中継APIのURL（自社サーバーに置いた editor-api.php のURL）</label>
+        <input type="text" id="setProxyUrl" value="${esc(settings.proxyUrl)}" placeholder="https://あなたのドメイン/editor-api.php">
+      </div>
+      <div class="field"><label>共通パスワード</label>
+        <input type="password" id="setProxyPass" value="${esc(settings.proxyPass)}" placeholder="管理者から教えてもらったパスワード">
+      </div>
+      <p class="hint">✅ この方式なら、編集メンバーは<strong>URLとパスワードを入れるだけ</strong>。GitHubアカウントもトークンも不要です。</p>
     </div>
+
+    <div id="tokenFields" style="${settings.mode==='token'?'':'display:none;'}">
+      <div class="field"><label>アクセストークン</label>
+        <input type="password" id="setToken" value="${esc(settings.token)}" placeholder="github_pat_... または ghp_...">
+      </div>
+      <div class="row3">
+        <div class="field"><label>GitHubユーザー名</label><input type="text" id="setOwner" value="${esc(settings.owner)}"></div>
+        <div class="field"><label>リポジトリ名</label><input type="text" id="setRepo" value="${esc(settings.repo)}"></div>
+        <div class="field"><label>ブランチ</label><input type="text" id="setBranch" value="${esc(settings.branch)}"></div>
+      </div>
+      <details class="help">
+        <summary>トークンの作り方（約2分）</summary>
+        <ol>
+          <li>GitHubにログイン → <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token の作成ページ</a></li>
+          <li>Repository access: <strong>Only select repositories</strong> → <code>${esc(settings.repo)}</code></li>
+          <li>Permissions → <strong>Contents: Read and write</strong></li>
+          <li>Generate token → コピーして上に貼り付け → 保存</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="field"><label>公開サイトのURL（プレビュー・画像表示に使用）</label>
+      <input type="text" id="setSiteUrl" value="${esc(settings.siteUrl)}" placeholder="https://o-arakawa.github.io/oda-crowdfunding/">
+      <div class="hint">自社サーバーに移行したら、ここを自社ドメインのURLに変えてください。</div>
+    </div>
+
     <button class="add-btn" onclick="saveSettings()">💾 設定を保存</button>
     <button class="add-btn add-btn--sub" onclick="testConnection()">📡 接続テスト</button>
+
     <details class="help">
-      <summary>トークンの作り方（管理者向け・約2分）</summary>
+      <summary>【管理者向け】自社サーバー経由モードのセットアップ</summary>
       <ol>
-        <li>GitHubにログイン → <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token の作成ページ</a> を開く</li>
-        <li>Token name: <code>fd-editor</code> など / Expiration: 90日など</li>
-        <li>Repository access: <strong>Only select repositories</strong> → <code>${esc(settings.repo)}</code> を選択</li>
-        <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong> に設定</li>
-        <li>Generate token → 表示された <code>github_pat_...</code> をコピーして上の欄に貼り付け→保存</li>
+        <li>リポジトリ内の <code>editor-api.php</code> を自社サーバー（PHPが動くレンタルサーバー）にアップロード</li>
+        <li>同じ場所に <code>editor-config.php</code> を作成し、共通パスワードとGitHubトークンを記入（ファイル内に見本あり）</li>
+        <li>編集メンバーには「編集アプリのURL・中継APIのURL・共通パスワード」の3つを共有するだけ</li>
       </ol>
-      <p>編集メンバーに配る場合：メンバーをリポジトリの Collaborator に招待し、各自がこの手順で自分のトークンを作るのが安全です。</p>
+      <p>コミットは引き続きGitHubに記録されるため、いつ誰がどんな変更をしたかの履歴も残ります。</p>
     </details>
   </div>`;
 }
@@ -711,6 +998,7 @@ function render(){
     case 'rewards': main.innerHTML = sectionRewards(); break;
     case 'faq': main.innerHTML = sectionFaq(); break;
     case 'backers': main.innerHTML = sectionBackers(); break;
+    case 'myasp': main.innerHTML = sectionMyasp(); break;
     case 'footer': main.innerHTML = sectionFooter(); break;
     case 'settings': main.innerHTML = sectionSettings(); break;
   }
@@ -721,9 +1009,44 @@ document.getElementById('sidenav').addEventListener('click', e=>{
   if (b) { currentTab = b.dataset.tab; render(); window.scrollTo(0,0); }
 });
 
+/* ---------- リッチエディタ: 選択範囲の追跡 ---------- */
+let curWys = null, curRange = null;
+document.addEventListener('selectionchange', ()=>{
+  const sel = document.getSelection();
+  if (!sel.rangeCount) return;
+  const n = sel.anchorNode;
+  const el = n && (n.nodeType === 1 ? n : n.parentElement);
+  const w = el && el.closest ? el.closest('.wys') : null;
+  if (w){ curWys = w; curRange = sel.getRangeAt(0).cloneRange(); }
+});
+function restoreSel(){
+  if (curWys && curRange){
+    curWys.focus();
+    const s = document.getSelection();
+    s.removeAllRanges();
+    s.addRange(curRange);
+  }
+}
+function saveWys(w){
+  if (w && w.dataset.bind){ setPath(state, w.dataset.bind, w.innerHTML); saveDraft(); }
+}
+function execOnWys(cmd, val){
+  restoreSel();
+  try { document.execCommand('styleWithCSS', false, (cmd==='foreColor'||cmd==='hiliteColor')); } catch(e){}
+  document.execCommand(cmd, false, val);
+  saveWys(curWys);
+}
+
 const main = document.getElementById('main');
+
+/* 入力（テキスト・数値・チェック・リッチ本文） */
 main.addEventListener('input', e=>{
   const el = e.target;
+  if (el.dataset.type === 'richhtml'){
+    setPath(state, el.dataset.bind, el.innerHTML);
+    saveDraft();
+    return;
+  }
   const path = el.dataset.bind;
   if (!path) return;
   let val = el.value;
@@ -731,22 +1054,58 @@ main.addEventListener('input', e=>{
     case 'number': val = Number(val || 0); break;
     case 'numberOrNull': val = val === '' ? null : Number(val); break;
     case 'bool': val = el.checked; break;
-    case 'lines': val = val.split('\n').filter(s=>s.trim()!==''); if(!val.length) val=['']; break;
     case 'stock': val = /^\d+$/.test(val.trim()) ? Number(val.trim()) : val; break;
     case 'deadline': val = val ? val + ':59+09:00' : state.config.deadline; break;
   }
   setPath(state, path, val);
   saveDraft();
 });
+
+/* クリック（ツールバー・追加・並べ替え・削除・アップロード） */
+main.addEventListener('mousedown', e=>{
+  if (e.target.closest('[data-tb]')) e.preventDefault(); /* 選択範囲を保持 */
+});
 main.addEventListener('click', e=>{
+  /* リッチエディタのツールバー */
+  const tb = e.target.closest('button[data-tb]');
+  if (tb){
+    const cmd = tb.dataset.tb;
+    const card = tb.closest('.item-card');
+    const wys = card.querySelector('.wys');
+    if (!curWys || !card.contains(curWys)){ curWys = wys; curRange = null; wys.focus(); }
+    if (cmd === 'image'){ card.querySelector('input[data-richimg]').click(); return; }
+    if (cmd === 'link'){
+      const url = prompt('リンク先URLを入力してください', 'https://');
+      if (url) execOnWys('createLink', url);
+      return;
+    }
+    if (cmd === 'leadbox'){
+      execOnWys('insertHTML', '<div class="lead-box">📣 強調したいメッセージをここに</div><p><br></p>');
+      return;
+    }
+    if (cmd === 'ctaBtn'){
+      const label = prompt('ボタンの文字', 'リターンを見る →');
+      if (label === null) return;
+      const href = prompt('ボタンのリンク先', '#rewards');
+      if (href === null) return;
+      execOnWys('insertHTML',
+        `<p style="text-align:center;margin:32px 0 16px;"><a href="${esc(href)}" class="btn-primary" style="display:inline-block;width:auto;padding:16px 32px;">${esc(label)}</a></p><p><br></p>`);
+      return;
+    }
+    execOnWys(cmd);
+    return;
+  }
+  /* 画像フィールドのアップロードボタン */
   const up = e.target.closest('[data-upload-btn]');
   if (up) { main.querySelector(`input[data-upload="${up.dataset.uploadBtn}"]`).click(); return; }
+  /* 追加 */
   const add = e.target.closest('[data-add]');
   if (add) {
     const list = getPath(state, add.dataset.add);
     let item;
     if (add.dataset.template === 'storyBlock') {
-      item = TEMPLATES.storyBlock(document.getElementById('newBlockType').value);
+      const t = add.dataset.blockType || document.getElementById('newBlockType').value;
+      item = TEMPLATES.storyBlock(t);
     } else {
       item = TEMPLATES[add.dataset.template]();
     }
@@ -754,6 +1113,7 @@ main.addEventListener('click', e=>{
     saveDraft(); render();
     return;
   }
+  /* 並べ替え・削除・複製 */
   const act = e.target.closest('[data-action]');
   if (act) {
     const list = getPath(state, act.dataset.list);
@@ -772,32 +1132,81 @@ main.addEventListener('click', e=>{
     saveDraft(); render();
   }
 });
-main.addEventListener('change', e=>{
+
+/* 変更（ツールバーのセレクト・カラー、ファイル選択） */
+main.addEventListener('change', async e=>{
   const el = e.target;
+  /* リッチ: 段落の種類・文字サイズ */
+  if (el.matches('select[data-tb]')){
+    if (el.value){
+      execOnWys(el.dataset.tb, el.dataset.tb==='formatBlock' ? '<'+el.value+'>' : el.value);
+      el.selectedIndex = 0;
+    }
+    return;
+  }
+  /* リッチ: 色 */
+  if (el.matches('input[type=color][data-tb]')){
+    execOnWys(el.dataset.tb, el.value);
+    return;
+  }
+  /* リッチ: 画像挿入 */
+  if (el.dataset.richimg !== undefined && el.files && el.files[0]){
+    const card = el.closest('.item-card');
+    const wys = card.querySelector('.wys');
+    const file = el.files[0]; el.value = '';
+    try {
+      toast('画像をアップロード中…');
+      const path = await uploadImageFile(file);
+      if (!path) return;
+      const url = siteUrl() + path;
+      if (!curWys || !card.contains(curWys)){ curWys = wys; curRange = null; }
+      restoreSel(); if (!curRange){ wys.focus(); }
+      document.execCommand('insertHTML', false, `<img src="${esc(url)}" style="max-width:100%;border-radius:12px;">`);
+      saveWys(wys);
+      toast('✅ 画像を挿入しました');
+    } catch(err){ toast(err.message, true); }
+    return;
+  }
+  /* 画像フィールド */
   if (el.dataset.upload && el.files && el.files[0]) {
-    uploadImage(el.files[0], el.dataset.upload);
+    uploadToField(el.files[0], el.dataset.upload);
     el.value = '';
   }
 });
 
 /* ---------- 設定 ---------- */
+main.addEventListener('change', e=>{
+  if (e.target.id === 'setMode'){
+    document.getElementById('proxyFields').style.display = e.target.value==='proxy' ? '' : 'none';
+    document.getElementById('tokenFields').style.display = e.target.value==='token' ? '' : 'none';
+  }
+});
 function saveSettings(){
+  settings.mode = document.getElementById('setMode').value;
+  settings.proxyUrl = document.getElementById('setProxyUrl').value.trim();
+  settings.proxyPass = document.getElementById('setProxyPass').value;
   settings.token = document.getElementById('setToken').value.trim();
   settings.owner = document.getElementById('setOwner').value.trim();
   settings.repo = document.getElementById('setRepo').value.trim();
   settings.branch = document.getElementById('setBranch').value.trim() || 'main';
+  settings.siteUrl = document.getElementById('setSiteUrl').value.trim();
   localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
   toast('設定を保存しました');
 }
 async function testConnection(){
   saveSettings();
   try {
-    const res = await fetch('https://api.github.com/user', { headers: ghHeaders() });
-    if (!res.ok) throw new Error(`認証エラー (${res.status})`);
-    const u = await res.json();
-    const repo = await fetch(apiBase(), { headers: ghHeaders() });
-    if (!repo.ok) throw new Error(`リポジトリにアクセスできません (${repo.status})`);
-    toast(`✅ 接続OK: ${u.login} として ${settings.owner}/${settings.repo} にアクセスできます`);
+    if (settings.mode === 'proxy'){
+      await proxyCall('get');
+      toast('✅ 接続OK: 自社サーバー経由でサイトデータにアクセスできます');
+    } else {
+      const res = await fetch('https://api.github.com/user', { headers: ghHeaders() });
+      if (!res.ok) throw new Error(`認証エラー (${res.status})`);
+      const u = await res.json();
+      const repo = await fetch(apiBase(), { headers: ghHeaders() });
+      if (!repo.ok) throw new Error(`リポジトリにアクセスできません (${repo.status})`);
+      toast(`✅ 接続OK: ${u.login} として ${settings.owner}/${settings.repo} にアクセスできます`);
+    }
   } catch(e) { toast(e.message, true); }
 }
 
@@ -805,7 +1214,7 @@ async function testConnection(){
 (async function init(){
   const draft = localStorage.getItem(LS_DRAFT);
   if (draft) {
-    try { state = JSON.parse(draft); } catch(e){ state = null; }
+    try { state = JSON.parse(draft); normalizeState(); } catch(e){ state = null; }
   }
   render();
   if (state) {
@@ -813,6 +1222,7 @@ async function testConnection(){
   } else {
     try {
       state = extractContent(await fetchPublishedHtml());
+      normalizeState();
       localStorage.setItem(LS_DRAFT, JSON.stringify(state));
       render();
       setStatus('公開中のデータを読み込みました。編集すると自動で下書き保存されます。');
