@@ -246,11 +246,12 @@ code{background:#eef0ec;border-radius:4px;padding:1px 6px;font-size:12px}
    設定
    ============================================================ */
 const DEFAULT_SETTINGS = {
-  mode: 'token',            // 'token' = GitHub直結 / 'proxy' = 自社サーバー経由
+  mode: 'proxy',            // 'proxy' = 自社サーバー経由（既定） / 'token' = GitHub直結
   token: '',
   owner: 'o-arakawa', repo: 'oda-crowdfunding', branch: 'main',
-  proxyUrl: '', proxyPass: '',
-  siteUrl: 'https://o-arakawa.github.io/oda-crowdfunding/'
+  proxyUrl: 'https://mokumoku358.biz/crowdfunding/editor-api.php',
+  proxyPass: '',
+  siteUrl: 'https://mokumoku358.biz/crowdfunding/'
 };
 const LS_DRAFT = 'fd_editor_draft_v1';
 const LS_SETTINGS = 'fd_editor_settings_v1';
@@ -339,20 +340,45 @@ function splitCsvLine(line){
   out.push(cur);
   return out;
 }
+function toAmount(v){ return Number(String(v==null?'':v).replace(/[^0-9.-]/g,'')) || 0; }
 function parseSupporters(text){
   let rows = [];
   try {
     const j = JSON.parse(text);
     const arr = Array.isArray(j) ? j : (j.supporters || []);
     rows = arr.map(r => Array.isArray(r)
-      ? { name: String(r[0]||'匿名'), amount: Number(String(r[1]).replace(/[^0-9.-]/g,'')) || 0 }
-      : { name: String(r.name||'匿名'), amount: Number(String(r.amount).replace(/[^0-9.-]/g,'')) || 0 });
+      ? { name: String(r[0]||'匿名'), amount: toAmount(r[1]), comment: String(r[2]||'').trim() }
+      : { name: String(r.name||'匿名'), amount: toAmount(r.amount), comment: String(r.comment||'').trim() });
   } catch(e) {
-    rows = text.trim().split(/\r?\n/).map(line => {
-      const c = splitCsvLine(line);
-      return { name: String(c[0]||'').trim() || '匿名',
-               amount: Number(String(c[1]||'').replace(/[^0-9.-]/g,'')) || 0 };
-    });
+    const lines = text.trim().split(/\r?\n/).map(splitCsvLine);
+    if (!lines.length) return [];
+    const head = lines[0].map(h => String(h).trim());
+    const find = (...keys) => head.findIndex(h => keys.some(k => h.includes(k)));
+    const colAmount = find('トータル金額','支援額','支援金額','支払金額','金額','amount','total');
+    if (colAmount >= 0){
+      const colNick    = find('ニックネーム','表示名','公開名');
+      const colName    = find('氏名','お名前','名前','name');
+      const colSei     = head.findIndex(h => h === '姓');
+      const colMei     = head.findIndex(h => h === '名');
+      const colComment = find('コメント','応援メッセージ','メッセージ','備考');
+      rows = lines.slice(1).map(c => {
+        let name = '';
+        if (colNick >= 0 && String(c[colNick]||'').trim()) name = String(c[colNick]).trim();
+        else if (colName >= 0 && String(c[colName]||'').trim()) name = String(c[colName]).trim();
+        else if (colSei >= 0) name = (String(c[colSei]||'').trim() + ' ' + (colMei >= 0 ? String(c[colMei]||'').trim() : '')).trim();
+        return {
+          name: name || '匿名',
+          amount: toAmount(c[colAmount]),
+          comment: colComment >= 0 ? String(c[colComment]||'').trim() : ''
+        };
+      });
+    } else {
+      rows = lines.map(c => ({
+        name: String(c[0]||'').trim() || '匿名',
+        amount: toAmount(c[1]),
+        comment: String(c[2]||'').trim()
+      }));
+    }
   }
   return rows.filter(r => r.amount > 0);
 }
@@ -412,15 +438,25 @@ function normalizeState(){
 }
 
 async function fetchPublishedHtml(){
-  let text;
-  if (settings.mode === 'proxy' && settings.proxyUrl){
-    text = (await proxyCall('get')).html;
-  } else {
+  let text = '';
+  /* 1) 自社サーバー経由（パスワード設定済みのとき） */
+  if (settings.mode === 'proxy' && settings.proxyUrl && settings.proxyPass){
+    try { text = (await proxyCall('get')).html; } catch(e){}
+  }
+  /* 2) 公開サイトから直接取得（読み込みはパスワード不要） */
+  if (!text || !CONTENT_RE.test(text)){
+    try {
+      const res = await fetch(siteUrl() + 'index.html?t=' + Date.now(), { cache:'no-store' });
+      if (res.ok) text = await res.text();
+    } catch(e){}
+  }
+  /* 3) GitHubから取得（予備経路） */
+  if (!text || !CONTENT_RE.test(text)){
     const res = await fetch(`${apiBase()}/contents/index.html?ref=${settings.branch}&t=${Date.now()}`,
       { headers: ghHeaders({ 'Accept':'application/vnd.github.raw+json' }) });
-    if (!res.ok) throw new Error(`サイトHTMLの取得に失敗 (${res.status})`);
-    text = await res.text();
+    if (res.ok) text = await res.text();
   }
+  if (!text || !CONTENT_RE.test(text)) throw new Error('サイトHTMLの取得に失敗しました');
   publishedHtmlCache = text;
   return text;
 }
@@ -556,7 +592,7 @@ const TEMPLATES = {
   scheduleItem: () => ({ date:'2026年◯月', title:'タイトル', desc:'' }),
   stretchItem: () => ({ amount:'◯◯万', title:'タイトル', label:'', status:'未達' }),
   faqItem: () => ({ q:'新しい質問', a:'回答を入力してください。' }),
-  backerItem: () => ({ name:'お名前', amount:3000 }),
+  backerItem: () => ({ name:'お名前', amount:3000, comment:'' }),
   linkItem: () => ({ label:'リンク名', href:'#' }),
   rewardItem: () => ({
     badge:'', badgeType:'normal', image:'', imageNote:'🎁 新リターン', imageGreen:false,
@@ -836,9 +872,12 @@ function sectionBackers(){
   <div class="panel"><h2>👥 支援者ウォール</h2>
     ${dsNote}
     ${textarea('注記テキスト','backersWall.note',{rows:2})}
-    ${state.backersWall.items.map((b,i)=>`<div class="sub-item"><div class="grow row2">
-      ${input('お名前', `backersWall.items.${i}.name`)}
-      ${input('支援額（円）', `backersWall.items.${i}.amount`,{type:'number',dataType:'number'})}
+    ${state.backersWall.items.map((b,i)=>`<div class="sub-item"><div class="grow">
+      <div class="row2">
+        ${input('お名前', `backersWall.items.${i}.name`)}
+        ${input('支援額（円）', `backersWall.items.${i}.amount`,{type:'number',dataType:'number'})}
+      </div>
+      ${input('コメント（空欄=非表示）', `backersWall.items.${i}.comment`)}
     </div><button class="icon-btn icon-btn--del" data-action="del" data-list="backersWall.items" data-index="${i}">🗑</button></div>`).join('')}
     <div class="add-row"><button class="add-btn" data-add="backersWall.items" data-template="backerItem">＋ 支援者を追加</button></div>
   </div>`;
@@ -878,18 +917,25 @@ function sectionMyasp(){
     ${input('ウォールの表示件数','dataSource.wallLimit',{type:'number',dataType:'number'})}
     <button class="add-btn" onclick="testDataSource()">📡 テスト取得</button>
     <div class="result-box" id="dsResult" style="display:none;"></div>
-    <details class="help">
-      <summary>セットアップ手順（MyASP → スプレッドシート → サイト）</summary>
+    <details class="help" open>
+      <summary>セットアップ手順（テンプレシート → GAS → サイト）</summary>
+      <p><strong>MyASPの列構成（氏名／姓・名／トータル金額／コメント／備考 など）を自動で認識</strong>するので、
+      列の並びを気にする必要はありません。テンプレは <a href="../docs/myasp-template.csv" target="_blank">docs/myasp-template.csv</a>（Googleスプレッドシートにインポートして使用）。</p>
       <ol>
-        <li><strong>スプレッドシートを用意</strong>：A列=お名前（公開用ニックネーム）、B列=金額（数字のみ）。1支援=1行。</li>
-        <li><strong>MyASPと接続</strong>：MyASPの「決済完了時」の連携（Googleスプレッドシート連携／GAS Webhook／Zapier等）で、購入のたびに1行追加されるよう設定。</li>
-        <li><strong>シートを公開</strong>：Googleスプレッドシートで「ファイル → 共有 → ウェブに公開」→ 対象のシートを選び「カンマ区切り形式(.csv)」で公開 → 出てきたURLをコピー。</li>
-        <li>上の「データ取得URL」に貼り付け → <strong>📡 テスト取得</strong>で確認 → <strong>🚀 公開する</strong>。</li>
+        <li><strong>シートを用意</strong>：テンプレをインポートするか、MyASPのユーザーリストの列のまま貼り付け／自動追記されるシートを用意（1支援=1行）。</li>
+        <li><strong>安全に公開（推奨・GAS方式）</strong>：シートに個人情報（メール・住所等）が含まれる場合は、シートは非公開のまま
+          「拡張機能 → Apps Script」に <a href="../docs/myasp-gas.js.txt" target="_blank">docs/myasp-gas.js</a> のコードを貼り付け →
+          「デプロイ → ウェブアプリ（全員がアクセス可）」→ 発行されたURLを上の「データ取得URL」へ。
+          <strong>名前・金額・コメントの3つだけ</strong>が外部に出ます（ニックネーム列があれば本名の代わりに優先表示）。</li>
+        <li><strong>簡易方式（CSV公開）</strong>：シートに<strong>公開して良い情報しか無い場合のみ</strong>、
+          「ファイル → 共有 → ウェブに公開 → CSV」のURLを貼ってもOK。
+          ⚠️ この方式はシート全体が誰でも見られる状態になります。メール・住所入りのシートでは絶対に使わないでください。</li>
+        <li><strong>📡 テスト取得</strong>で数字を確認 → <strong>🚀 公開する</strong>。</li>
       </ol>
       <ul>
-        <li>金額の合計＋「加算する既存支援額」がサイトの支援総額として表示されます。</li>
-        <li>本名を載せたくない場合は、A列にニックネームを入れる運用にしてください（シートは誰でも閲覧できる状態になるため、<strong>個人情報は絶対に入れない</strong>）。</li>
-        <li>Google Apps Script で <code>{"supporters":[{"name":"...","amount":10000}]}</code> 形式のJSONを返すWebアプリURLでもOKです。</li>
+        <li>シート合計＋「加算する既存支援額」がサイトの支援総額として表示されます。</li>
+        <li>支援者ウォールには <strong>名前・支援額・コメント</strong> が表示されます（コメント列が空の行は名前と金額のみ）。</li>
+        <li>金額が0円・空欄の行（未購入の登録者など）は自動で除外されます。</li>
       </ul>
     </details>
   </div>`;
@@ -909,7 +955,7 @@ async function testDataSource(){
     const backers = rows.length + Number(state.dataSource.baseBackers||0);
     box.innerHTML = `✅ 取得成功：シート上 <strong>${rows.length}件</strong>・合計 <strong>¥${sum.toLocaleString('ja-JP')}</strong><br>`
       + `サイト表示は 支援総額 <strong>¥${total.toLocaleString('ja-JP')}</strong> ／ 支援者 <strong>${backers}人</strong> になります<br>`
-      + `<span style="color:var(--muted)">直近: ${rows.slice(-3).reverse().map(r=>`${esc(r.name)}(¥${r.amount.toLocaleString('ja-JP')})`).join('、') || 'なし'}</span>`;
+      + `<span style="color:var(--muted)">直近: ${rows.slice(-3).reverse().map(r=>`${esc(r.name)}(¥${r.amount.toLocaleString('ja-JP')})${r.comment?'「'+esc(r.comment.slice(0,20))+'…」':''}`).join('、') || 'なし'}</span>`;
   } catch(e){
     box.innerHTML = '❌ ' + esc(e.message) + '<br><span style="color:var(--muted)">URLが「ウェブに公開」したCSVのURLか確認してください</span>';
   }
@@ -959,8 +1005,8 @@ function sectionSettings(){
     </div>
 
     <div class="field"><label>公開サイトのURL（プレビュー・画像表示に使用）</label>
-      <input type="text" id="setSiteUrl" value="${esc(settings.siteUrl)}" placeholder="https://o-arakawa.github.io/oda-crowdfunding/">
-      <div class="hint">自社サーバーに移行したら、ここを自社ドメインのURLに変えてください。</div>
+      <input type="text" id="setSiteUrl" value="${esc(settings.siteUrl)}" placeholder="https://mokumoku358.biz/crowdfunding/">
+      <div class="hint">サイト本体（index.html）が置いてある場所のURLです。</div>
     </div>
 
     <button class="add-btn" onclick="saveSettings()">💾 設定を保存</button>
@@ -969,11 +1015,11 @@ function sectionSettings(){
     <details class="help">
       <summary>【管理者向け】自社サーバー経由モードのセットアップ</summary>
       <ol>
-        <li>リポジトリ内の <code>editor-api.php</code> を自社サーバー（PHPが動くレンタルサーバー）にアップロード</li>
-        <li>同じ場所に <code>editor-config.php</code> を作成し、共通パスワードとGitHubトークンを記入（ファイル内に見本あり）</li>
-        <li>編集メンバーには「編集アプリのURL・中継APIのURL・共通パスワード」の3つを共有するだけ</li>
+        <li><code>editor-api.php</code> をサイト本体（index.html）と同じフォルダにアップロード</li>
+        <li>同じフォルダに <code>editor-config.php</code> を作成し、共通パスワードを記入（見本は editor-api.php の冒頭コメント。$MODE='local' ならGitHubトークンは不要）</li>
+        <li>編集メンバーには「編集アプリのURL・共通パスワード」を共有するだけ（中継APIのURLは自動入力済み）</li>
       </ol>
-      <p>コミットは引き続きGitHubに記録されるため、いつ誰がどんな変更をしたかの履歴も残ります。</p>
+      <p>公開のたびにサーバー上の backups/ フォルダへ自動バックアップ（最新30世代）が保存されます。</p>
     </details>
   </div>`;
 }

@@ -1,0 +1,80 @@
+/* ============================================================
+   MyASP支援データ → サイト連携用 Google Apps Script
+   （個人情報を外に出さずに、名前・金額・コメントだけを公開する）
+
+   ■ 使い方（1回だけ・約3分）
+   1) 支援データが入るGoogleスプレッドシートを開く
+      （テンプレ: docs/myasp-template.csv をインポートしたもの、
+        またはMyASPのユーザーリストがそのまま入るシートでもOK）
+   2) メニュー「拡張機能」→「Apps Script」を開く
+   3) 最初から入っているコードを全部消して、このファイルの中身を貼り付け
+   4) 上の設定（SHEET_NAME など）を必要なら変更して保存（Ctrl+S / Cmd+S）
+   5) 右上「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」
+        - 次のユーザーとして実行: 自分
+        - アクセスできるユーザー: 全員
+      →「デプロイ」→ アクセスを承認 → 表示された「ウェブアプリのURL」をコピー
+   6) 編集アプリの「🔗 MyASP連携」→「データ取得URL」に貼り付け → 📡テスト取得
+
+   ※ シート自体は非公開のまま。外部に出るのは下の3つだけです。
+      名前（ニックネーム優先）／金額／コメント
+   ※ シートの内容を変更したら即反映されます（再デプロイ不要）。
+   ============================================================ */
+
+/* ▼▼▼ 設定（必要なら変更） ▼▼▼ */
+const SHEET_NAME = '';        // 読み込むシート名。'' なら一番左のシートを使用
+const NAME_MASK  = false;     // true にすると「山田 太郎」→「山田 様」のように姓だけ公開
+const MAX_ROWS   = 2000;      // 読み込む最大行数（多い場合は新しい行を優先）
+/* ▲▲▲ 設定ここまで ▲▲▲ */
+
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
+  if (!sh) return out_({ error: 'シートが見つかりません', supporters: [] });
+
+  const values = sh.getDataRange().getValues();
+  if (values.length < 2) return out_({ supporters: [] });
+
+  /* 1行目のヘッダーから列を自動判定（MyASPの列名に対応） */
+  const head = values[0].map(v => String(v).trim());
+  const find = (keys) => head.findIndex(h => keys.some(k => h.indexOf(k) !== -1));
+  const colNick    = find(['ニックネーム', '表示名', '公開名']);
+  const colName    = find(['氏名', 'お名前', '名前']);
+  const colSei     = head.indexOf('姓');
+  const colMei     = head.indexOf('名');
+  const colAmount  = find(['トータル金額', '支援額', '支援金額', '支払金額', '金額']);
+  const colComment = find(['コメント', '応援メッセージ', 'メッセージ', '備考']);
+  if (colAmount === -1) return out_({ error: '金額の列（トータル金額など）が見つかりません', supporters: [] });
+
+  const rows = values.slice(1).slice(-MAX_ROWS);
+  const supporters = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const amount = Number(String(r[colAmount]).replace(/[^0-9.\-]/g, '')) || 0;
+    if (amount <= 0) continue;  // 金額なし（未購入の登録者など）は除外
+
+    let name = '';
+    if (colNick !== -1 && String(r[colNick]).trim()) name = String(r[colNick]).trim();
+    else if (colName !== -1 && String(r[colName]).trim()) name = String(r[colName]).trim();
+    else if (colSei !== -1) name = (String(r[colSei]).trim() + ' ' + (colMei !== -1 ? String(r[colMei]).trim() : '')).trim();
+    if (!name) name = '匿名';
+
+    /* NAME_MASK: ニックネームが無い行だけ「姓 様」形式に */
+    if (NAME_MASK && !(colNick !== -1 && String(r[colNick]).trim())) {
+      const first = name.split(/[ 　]/)[0];
+      name = first + ' 様';
+    }
+
+    supporters.push({
+      name: name,
+      amount: amount,
+      comment: colComment !== -1 ? String(r[colComment]).trim() : ''
+    });
+  }
+  return out_({ supporters: supporters });
+}
+
+function out_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}

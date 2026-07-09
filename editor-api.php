@@ -1,27 +1,32 @@
 <?php
 /* ============================================================
-   編集アプリ用 中継API（自社サーバー設置用）
+   編集アプリ用 中継API（自社サーバー設置用）v2
 
-   これを自社サーバー（PHP 7.4+ が動くレンタルサーバー）に
+   これを自社サーバー（PHP 7.4+）の、index.html と同じフォルダに
    アップロードすると、編集メンバーは「共通パスワードだけ」で
    編集アプリから公開・画像アップロードができるようになります。
-   （GitHubアカウント・トークンはメンバーに配らなくてOK）
+
+   ■ 動作モード（editor-config.php の $MODE で選択）
+     'local'  … このサーバー上の index.html / images/ を直接更新（推奨・既定）
+                → GitHubトークン不要。反映は一瞬。公開のたびに backups/ へ自動バックアップ。
+     'github' … GitHubリポジトリを更新（GitHub Pages運用時・トークン必要）
 
    ■ 設置手順（管理者・1回だけ）
-   1) このファイルをサーバーにアップロード
-      例: https://あなたのドメイン/editor-api.php
-   2) 同じフォルダに editor-config.php を「サーバー上で直接」作成し、
-      下記のフォーマットで記入（※GitHubには絶対にコミットしないこと。
-      このリポジトリの .gitignore で除外済みです）
+   1) このファイルを index.html と同じフォルダにアップロード
+      例: https://mokumoku358.biz/crowdfunding/editor-api.php
+   2) 同じフォルダに editor-config.php を作成して下記を記入
+      （※GitHubには絶対にコミットしない。.gitignore で除外済み）
 
       <?php
       $EDITOR_PASSWORD = 'メンバー共通のパスワード';
-      $GITHUB_TOKEN    = 'github_pat_...';   // Contents:Read/Write のFine-grainedトークン
-      $GITHUB_OWNER    = 'o-arakawa';
-      $GITHUB_REPO     = 'oda-crowdfunding';
-      $GITHUB_BRANCH   = 'main';
+      $MODE = 'local';
+      // ↓ $MODE = 'github' のときだけ必要
+      $GITHUB_TOKEN  = '';
+      $GITHUB_OWNER  = 'o-arakawa';
+      $GITHUB_REPO   = 'oda-crowdfunding';
+      $GITHUB_BRANCH = 'main';
 
-   3) 編集アプリの「🔐 接続設定」→ 接続方式「自社サーバー経由」で
+   3) 編集アプリの「🔐 接続設定」→「自社サーバー経由」で
       このファイルのURLと共通パスワードを設定
    ============================================================ */
 
@@ -38,6 +43,7 @@ if (!file_exists($cfgFile)) {
   exit;
 }
 require $cfgFile;
+if (!isset($MODE)) $MODE = 'local';
 
 $in = json_decode(file_get_contents('php://input'), true);
 if (!is_array($in)) { http_response_code(400); echo json_encode(['error' => 'リクエスト形式が不正です'], JSON_UNESCAPED_UNICODE); exit; }
@@ -50,6 +56,90 @@ if (!isset($in['password']) || !hash_equals((string)$EDITOR_PASSWORD, (string)$i
   exit;
 }
 
+function fail($msg, $status = 502) {
+  http_response_code($status);
+  echo json_encode(['error' => $msg], JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+$action = isset($in['action']) ? $in['action'] : '';
+$CONTENT_RE = '/(<script type="application\/json" id="content-data">)([\s\S]*?)(<\/script>)/';
+
+/* ============================================================
+   モード: local … サーバー上のファイルを直接更新
+   ============================================================ */
+if ($MODE === 'local') {
+
+  $INDEX = __DIR__ . '/index.html';
+
+  if ($action === 'get') {
+    if (!file_exists($INDEX)) fail('index.html が見つかりません', 500);
+    echo json_encode(['html' => file_get_contents($INDEX)], JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  if ($action === 'publish') {
+    if (!isset($in['content']) || $in['content'] === '') fail('公開するデータがありません', 400);
+    json_decode($in['content']);
+    if (json_last_error() !== JSON_ERROR_NONE) fail('データがJSON形式ではありません', 400);
+    if (!file_exists($INDEX)) fail('index.html が見つかりません', 500);
+
+    $html = file_get_contents($INDEX);
+    if (!preg_match($CONTENT_RE, $html)) fail('サイトHTML内にコンテンツデータ枠が見つかりません', 500);
+
+    /* バックアップ（最新30世代を保持） */
+    $bkDir = __DIR__ . '/backups';
+    if (!is_dir($bkDir)) @mkdir($bkDir, 0755, true);
+    if (is_dir($bkDir)) {
+      @copy($INDEX, $bkDir . '/index-' . date('Ymd-His') . '.html');
+      $bks = glob($bkDir . '/index-*.html');
+      if ($bks && count($bks) > 30) {
+        sort($bks);
+        foreach (array_slice($bks, 0, count($bks) - 30) as $old) @unlink($old);
+      }
+    }
+
+    $content = $in['content'];
+    $newHtml = preg_replace_callback($CONTENT_RE, function ($m) use ($content) {
+      return $m[1] . "\n" . $content . "\n" . $m[3];
+    }, $html, 1);
+
+    $tmp = $INDEX . '.tmp';
+    if (file_put_contents($tmp, $newHtml) === false) fail('書き込みに失敗しました（フォルダのパーミッションを確認してください）', 500);
+    if (!rename($tmp, $INDEX)) { @unlink($tmp); fail('ファイルの置き換えに失敗しました', 500); }
+
+    echo json_encode(['ok' => true, 'instant' => true]);
+    exit;
+  }
+
+  if ($action === 'upload') {
+    if (empty($in['base64'])) fail('画像データがありません', 400);
+    if (strlen($in['base64']) > 8 * 1024 * 1024) fail('画像が大きすぎます（6MBまで）', 400);
+    $bin = base64_decode($in['base64'], true);
+    if ($bin === false) fail('画像データが壊れています', 400);
+    if (function_exists('getimagesizefromstring') && getimagesizefromstring($bin) === false) fail('画像ファイルではありません', 400);
+
+    $name = preg_replace('/[^A-Za-z0-9._-]/', '_', isset($in['filename']) ? basename($in['filename']) : 'image.jpg');
+    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg','jpeg','png','gif','webp'])) fail('対応していない画像形式です（jpg/png/gif/webp）', 400);
+
+    $imgDir = __DIR__ . '/images';
+    if (!is_dir($imgDir)) @mkdir($imgDir, 0755, true);
+    $path = 'images/' . time() . '-' . $name;
+    if (file_put_contents(__DIR__ . '/' . $path, $bin) === false) fail('画像の保存に失敗しました（パーミッションを確認）', 500);
+
+    echo json_encode(['ok' => true, 'path' => $path]);
+    exit;
+  }
+
+  http_response_code(400);
+  echo json_encode(['error' => '不明な操作です'], JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+/* ============================================================
+   モード: github … GitHubリポジトリを更新（Pages運用時）
+   ============================================================ */
 function gh($method, $path, $body = null) {
   global $GITHUB_TOKEN, $GITHUB_OWNER, $GITHUB_REPO;
   $ch = curl_init("https://api.github.com/repos/{$GITHUB_OWNER}/{$GITHUB_REPO}/{$path}");
@@ -71,15 +161,8 @@ function gh($method, $path, $body = null) {
   curl_close($ch);
   return [$code, json_decode($res, true)];
 }
-function fail($msg, $status = 502) {
-  http_response_code($status);
-  echo json_encode(['error' => $msg], JSON_UNESCAPED_UNICODE);
-  exit;
-}
 
-$action = isset($in['action']) ? $in['action'] : '';
-$branch = $GITHUB_BRANCH;
-$CONTENT_RE = '/(<script type="application\/json" id="content-data">)([\s\S]*?)(<\/script>)/';
+$branch = isset($GITHUB_BRANCH) ? $GITHUB_BRANCH : 'main';
 
 if ($action === 'get') {
   list($c, $d) = gh('GET', "contents/index.html?ref={$branch}");
