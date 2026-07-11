@@ -165,6 +165,11 @@ button{font-family:inherit;cursor:pointer}
   border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;white-space:nowrap;
 }
 .thumb{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.thumb-item{display:flex;flex-direction:column;gap:3px}
+.thumb-item .thumb{width:88px;height:66px}
+.thumb-ops{display:flex;gap:3px;justify-content:center}
+.icon-btn--xs{width:28px;height:28px;font-size:12px}
 
 /* ---------- リッチエディタ（WYSIWYG） ---------- */
 .wys-bar{
@@ -454,6 +459,13 @@ function blockToHtml(b){
 function normalizeState(){
   if (!state) return;
   if (!state.dataSource) state.dataSource = { url:'', baseAmount:0, baseBackers:0, wallFromSheet:true, wallLimit:30 };
+  /* リターン画像を複数枚形式(images[])へ移行 */
+  if (state.rewards && Array.isArray(state.rewards.items)){
+    state.rewards.items.forEach(it=>{
+      if (!Array.isArray(it.images)) it.images = it.image ? [it.image] : [];
+      it.image = '';
+    });
+  }
   if (Array.isArray(state.story)){
     const out = []; let buf = '';
     for (const b of state.story){
@@ -631,7 +643,7 @@ const TEMPLATES = {
   backerItem: () => ({ name:'お名前', amount:3000, comment:'' }),
   linkItem: () => ({ label:'リンク名', href:'#' }),
   rewardItem: () => ({
-    badge:'', badgeType:'normal', image:'', imageNote:'🎁 新リターン', imageGreen:false,
+    badge:'', badgeType:'normal', image:'', images:[], imageNote:'🎁 新リターン', imageGreen:false,
     price:3000, title:'新しいリターン', desc:'説明文を入力してください。',
     buttonUrl:'', buttonLabel:'このリターンを選ぶ',
     stockLeft:'無制限', stockTotal:null, delivery:'2026年◯月お届け', featured:false, soldout:false
@@ -857,6 +869,27 @@ function sectionStory(){
 /* ============================================================
    セクション: リターン / FAQ / 支援者 / フッター
    ============================================================ */
+function imgSrc(u){ return String(u).match(/^https?:/) ? u : siteUrl()+u; }
+function rewardImagesField(i, r){
+  const imgs = Array.isArray(r.images) ? r.images : [];
+  return `<div class="field"><label>カード画像（複数OK・1枚目がメイン）</label>
+    <div class="thumbs">
+      ${imgs.map((u,j)=>`<div class="thumb-item">
+        <img class="thumb" src="${esc(imgSrc(u))}" onerror="this.style.opacity=.3">
+        <div class="thumb-ops">
+          <button class="icon-btn icon-btn--xs" data-imgmove="-1" data-ri="${i}" data-ii="${j}" title="左へ">◀</button>
+          <button class="icon-btn icon-btn--xs icon-btn--del" data-imgdel data-ri="${i}" data-ii="${j}" title="削除">🗑</button>
+          <button class="icon-btn icon-btn--xs" data-imgmove="1" data-ri="${i}" data-ii="${j}" title="右へ">▶</button>
+        </div>
+      </div>`).join('')}
+      <div>
+        <button class="upload-btn" data-imgadd="${i}">📤 画像を追加</button>
+        <input type="file" accept="image/*" multiple data-imgfile="${i}" style="display:none">
+      </div>
+    </div>
+    <div class="hint">2枚以上入れると、サイトでは左右にスワイプできる写真スライダー（●●●付き）になります。まとめて選択もOK。</div>
+  </div>`;
+}
 function rewardCard(r, i){
   return `<div class="item-card">
     <div class="item-card__head"><span class="item-card__type">リターン ${i+1}</span>${ctrls('rewards.items', i)}</div>
@@ -865,7 +898,7 @@ function rewardCard(r, i){
       ${input('お届け・開始時期', `rewards.items.${i}.delivery`)}
     </div>
     ${input('リターン名', `rewards.items.${i}.title`)}
-    ${textarea('説明文', `rewards.items.${i}.desc`, {rows:2, hint:'改行は <code>&lt;br&gt;</code>'})}
+    ${textarea('説明文', `rewards.items.${i}.desc`, {rows:3, hint:'カードには最初の21文字が表示され、続きは「もっと見る」で開きます。改行は <code>&lt;br&gt;</code>'})}
     ${input('ボタンのリンク先URL（MyASPの決済リンク）', `rewards.items.${i}.buttonUrl`, {placeholder:'https://frdirect-asp.com/p/r/...', hint:'ここにMyASPの申込リンクを貼ると、ボタンから直接決済ページへ移動します。空欄=デモ画面'})}
     ${input('ボタンの文字', `rewards.items.${i}.buttonLabel`, {placeholder:'このリターンを選ぶ'})}
     <div class="row2">
@@ -876,7 +909,7 @@ function rewardCard(r, i){
       ${input('バッジ文字（空欄=非表示）', `rewards.items.${i}.badge`, {placeholder:'例: 人気No.1'})}
       ${selectBox('バッジの色', `rewards.items.${i}.badgeType`, [['normal','オレンジ(標準)'],['popular','黄(人気)'],['soldout','グレー(完売)']])}
     </div>
-    ${imageField('カード画像', `rewards.items.${i}.image`)}
+    ${rewardImagesField(i, r)}
     ${input('画像が無いときの表示テキスト', `rewards.items.${i}.imageNote`)}
     ${checkbox('カードを目立たせる（枠を強調）', `rewards.items.${i}.featured`)}
     ${checkbox('画像枠を緑にする（プレミアム用）', `rewards.items.${i}.imageGreen`)}
@@ -1183,6 +1216,22 @@ main.addEventListener('click', e=>{
   /* 画像フィールドのアップロードボタン */
   const up = e.target.closest('[data-upload-btn]');
   if (up) { main.querySelector(`input[data-upload="${up.dataset.uploadBtn}"]`).click(); return; }
+  /* リターンの複数画像: 追加・削除・並べ替え */
+  const imgAdd = e.target.closest('[data-imgadd]');
+  if (imgAdd) { main.querySelector(`input[data-imgfile="${imgAdd.dataset.imgadd}"]`).click(); return; }
+  const imgDel = e.target.closest('[data-imgdel]');
+  if (imgDel) {
+    if (!confirm('この画像を外しますか？')) return;
+    state.rewards.items[Number(imgDel.dataset.ri)].images.splice(Number(imgDel.dataset.ii), 1);
+    saveDraft(); render(); return;
+  }
+  const imgMove = e.target.closest('[data-imgmove]');
+  if (imgMove) {
+    const arr = state.rewards.items[Number(imgMove.dataset.ri)].images;
+    const j = Number(imgMove.dataset.ii), k = j + Number(imgMove.dataset.imgmove);
+    if (k >= 0 && k < arr.length) { [arr[j], arr[k]] = [arr[k], arr[j]]; saveDraft(); render(); }
+    return;
+  }
   /* 追加 */
   const add = e.target.closest('[data-add]');
   if (add) {
@@ -1250,6 +1299,27 @@ main.addEventListener('change', async e=>{
       saveWys(wys);
       toast('✅ 画像を挿入しました');
     } catch(err){ toast(err.message, true); }
+    return;
+  }
+  /* リターンの複数画像（まとめて選択OK） */
+  if (el.dataset.imgfile !== undefined && el.files && el.files.length) {
+    const idx = Number(el.dataset.imgfile);
+    const files = Array.prototype.slice.call(el.files);
+    el.value = '';
+    (async () => {
+      let added = 0;
+      for (const f of files) {
+        try {
+          toast(`画像をアップロード中…（${f.name}）`);
+          const path = await uploadImageFile(f);
+          if (path) { state.rewards.items[idx].images.push(path); added++; }
+        } catch (err) { toast(err.message, true); }
+      }
+      if (added) {
+        saveDraft(); render();
+        toast(`✅ 画像を${added}枚追加しました。「🚀 公開する」でサイトに反映されます`);
+      }
+    })();
     return;
   }
   /* 画像フィールド */

@@ -411,6 +411,33 @@ blockquote{
 }
 .reward-card__image--green{background:linear-gradient(135deg,#2D6A4F,#558E6E);color:#fff}
 .reward-card__image img{width:100%;height:100%;object-fit:cover}
+.reward-card__image{position:relative}
+/* 複数画像スライダー */
+.rc-slider{
+  display:flex;width:100%;height:100%;
+  overflow-x:auto;scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+}
+.rc-slider::-webkit-scrollbar{display:none}
+.rc-slider img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.rc-nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:32px;height:32px;border-radius:50%;border:none;
+  background:rgba(0,0,0,.4);color:#fff;font-size:18px;line-height:1;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;
+}
+.rc-nav:hover{background:rgba(0,0,0,.6)}
+.rc-nav--prev{left:8px}
+.rc-nav--next{right:8px}
+.rc-dots{
+  position:absolute;bottom:8px;left:0;right:0;
+  display:flex;gap:5px;justify-content:center;z-index:2;pointer-events:none;
+}
+.rc-dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 2px rgba(0,0,0,.4)}
+.rc-dots span.on{background:#fff}
+/* 説明文の「もっと見る」 */
+.rc-more{color:var(--primary);font-weight:700;cursor:pointer;white-space:nowrap}
+.rc-more:hover{text-decoration:underline}
 .reward-card__price{
   font-size:28px;font-weight:800;
   font-variant-numeric:tabular-nums;line-height:1;
@@ -1175,6 +1202,25 @@ function renderBlock(b){
 document.getElementById('story').innerHTML = CONTENT.story.map(renderBlock).join('\n');
 
 /* ---------- リターン ---------- */
+/* 画像: 複数枚ならスワイプできるスライダーに */
+function rewardImages(r){
+  const imgs = (Array.isArray(r.images) && r.images.length) ? r.images : (r.image ? [r.image] : []);
+  if (!imgs.length) return esc(r.imageNote||'');
+  if (imgs.length === 1) return `<img src="${esc(imgs[0])}" alt="" loading="lazy">`;
+  return `<div class="rc-slider">${imgs.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>
+    <button class="rc-nav rc-nav--prev" data-rc="-1" aria-label="前の写真">‹</button>
+    <button class="rc-nav rc-nav--next" data-rc="1" aria-label="次の写真">›</button>
+    <div class="rc-dots">${imgs.map((_,j)=>`<span class="${j===0?'on':''}"></span>`).join('')}</div>`;
+}
+/* 説明文: 最初の21文字＋「もっと見る」 */
+function rewardDesc(r){
+  const plain = String(r.desc||'').replace(/<[^>]*>/g,'');
+  if (plain.length <= 21) return `<p class="reward-card__desc">${r.desc}</p>`;
+  return `<p class="reward-card__desc">
+    <span class="rc-short">${esc(plain.slice(0,21))}…<span class="rc-more"> もっと見る</span></span>
+    <span class="rc-full" style="display:none">${r.desc}<span class="rc-more"> 閉じる</span></span>
+  </p>`;
+}
 document.getElementById('rewardsTitle').textContent = CONTENT.rewards.title;
 document.getElementById('rewardsSub').textContent = CONTENT.rewards.sub;
 document.getElementById('rewardGrid').innerHTML = CONTENT.rewards.items.map((r,i)=>{
@@ -1185,12 +1231,10 @@ document.getElementById('rewardGrid').innerHTML = CONTENT.rewards.items.map((r,i
     : `残り <strong>${esc(r.stockLeft)}</strong>`;
   return `<article class="reward-card${r.featured?' reward-card--featured':''}${r.soldout?' reward-card--soldout':''}">
     ${r.badge ? `<span class="reward-card__badge${badgeCls}">${esc(r.badge)}</span>` : ''}
-    <div class="reward-card__image${r.imageGreen?' reward-card__image--green':''}">${
-      r.image ? `<img src="${esc(r.image)}" alt="">` : esc(r.imageNote||'')
-    }</div>
+    <div class="reward-card__image${r.imageGreen?' reward-card__image--green':''}">${rewardImages(r)}</div>
     <div class="reward-card__price"><span class="yen">¥</span>${yen(r.price)}<span class="tax">(税込)</span></div>
     <h3 class="reward-card__title">${esc(r.title)}</h3>
-    <p class="reward-card__desc">${r.desc}</p>
+    ${rewardDesc(r)}
     <div class="reward-card__meta">
       <span>${stock}</span>
       <span>${esc(r.delivery)}</span>
@@ -1202,6 +1246,37 @@ document.getElementById('rewardGrid').innerHTML = CONTENT.rewards.items.map((r,i
         : `<a href="#" class="reward-card__btn" data-reward-index="${i}">${esc(r.buttonLabel || 'このリターンを選ぶ')}</a>`)}
   </article>`;
 }).join('\n');
+
+/* 画像スライダーの矢印・ドット */
+document.querySelectorAll('.reward-card__image .rc-nav').forEach(btn=>{
+  btn.addEventListener('click', e=>{
+    e.preventDefault();
+    const s = btn.closest('.reward-card__image').querySelector('.rc-slider');
+    const w = s.clientWidth;
+    const max = s.querySelectorAll('img').length - 1;
+    const next = Math.max(0, Math.min(max, Math.round(s.scrollLeft / w) + Number(btn.dataset.rc)));
+    s.scrollTo({ left: next * w });
+    s.parentElement.querySelectorAll('.rc-dots span').forEach((d,j)=>d.classList.toggle('on', j===next));
+  });
+});
+document.querySelectorAll('.reward-card__image .rc-slider').forEach(s=>{
+  s.addEventListener('scroll', ()=>{
+    const i = Math.round(s.scrollLeft / s.clientWidth);
+    s.parentElement.querySelectorAll('.rc-dots span').forEach((d,j)=>d.classList.toggle('on', j===i));
+  }, { passive: true });
+});
+
+/* 説明文の「もっと見る／閉じる」 */
+document.querySelectorAll('.reward-card__desc .rc-more').forEach(m=>{
+  m.addEventListener('click', ()=>{
+    const p = m.closest('.reward-card__desc');
+    const shortEl = p.querySelector('.rc-short');
+    const fullEl = p.querySelector('.rc-full');
+    const opening = fullEl.style.display === 'none';
+    fullEl.style.display = opening ? '' : 'none';
+    shortEl.style.display = opening ? 'none' : '';
+  });
+});
 document.querySelectorAll('[data-reward-index]').forEach(btn=>{
   btn.addEventListener('click', e=>{
     e.preventDefault();
