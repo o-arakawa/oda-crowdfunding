@@ -640,7 +640,7 @@ body{padding-bottom:80px}
       <a href="#story">プロジェクト</a>
       <a href="#rewards">リターン</a>
       <a href="#faq">よくある質問</a>
-      <a href="#" class="btn-header" onclick="openModal('main');return false;">支援する</a>
+      <a href="#" class="btn-header" onclick="supportClick();return false;">支援する</a>
     </nav>
   </div>
 </header>
@@ -682,7 +682,7 @@ body{padding-bottom:80px}
         <span data-slot="goalText">目標 --円</span>
         <span><strong style="color:var(--primary);font-size:14px;"><span data-counter="rate">0</span>%</strong> 達成</span>
       </div>
-      <a href="#" class="btn-primary" onclick="openModal('main');return false;">このプロジェクトを支援する</a>
+      <a href="#" class="btn-primary" onclick="supportClick();return false;">このプロジェクトを支援する</a>
       <a href="#rewards" class="btn-secondary">リターン一覧を見る</a>
       <div class="share-row">
         <a href="#" class="share-btn" title="X">𝕏</a>
@@ -747,7 +747,7 @@ body{padding-bottom:80px}
         <span data-slot="goalText">目標 --円</span>
         <span><strong style="color:var(--primary);font-size:14px;"><span data-counter="rate">0</span>%</strong> 達成</span>
       </div>
-      <a href="#" class="btn-primary" onclick="openModal('main');return false;">このプロジェクトを支援する</a>
+      <a href="#" class="btn-primary" onclick="supportClick();return false;">このプロジェクトを支援する</a>
       <a href="#rewards" class="btn-secondary">リターン一覧を見る</a>
       <div class="share-row">
         <a href="#" class="share-btn" title="X">𝕏</a>
@@ -814,7 +814,7 @@ body{padding-bottom:80px}
     <div class="sticky-bottom__amount"><span data-counter="rate">0</span>% 達成</div>
     <div class="sticky-bottom__label">残り <span id="daysLeftSticky">--</span> 日</div>
   </div>
-  <a href="#" class="btn-primary" onclick="openModal('main');return false;">支援する</a>
+  <a href="#" class="btn-primary" onclick="supportClick();return false;">支援する</a>
 </div>
 
 <!-- ========================== 浮遊シェア ========================== -->
@@ -851,7 +851,8 @@ body{padding-bottom:80px}
     "goal": 15000000,
     "amount": 8420000,
     "backers": 142,
-    "deadline": "2026-09-30T23:59:59+09:00"
+    "deadline": "2026-09-30T23:59:59+09:00",
+    "supportButtonUrl": ""
   },
   "dataSource": {
     "url": "",
@@ -1196,7 +1197,9 @@ document.getElementById('rewardGrid').innerHTML = CONTENT.rewards.items.map((r,i
     </div>
     ${r.soldout
       ? `<a class="reward-card__btn reward-card__btn--soldout">SOLD OUT</a>`
-      : `<a href="#" class="reward-card__btn" data-reward-index="${i}">このリターンを選ぶ</a>`}
+      : (r.buttonUrl
+        ? `<a href="${esc(r.buttonUrl)}" class="reward-card__btn">${esc(r.buttonLabel || 'このリターンを選ぶ')}</a>`
+        : `<a href="#" class="reward-card__btn" data-reward-index="${i}">${esc(r.buttonLabel || 'このリターンを選ぶ')}</a>`)}
   </article>`;
 }).join('\n');
 document.querySelectorAll('[data-reward-index]').forEach(btn=>{
@@ -1389,6 +1392,13 @@ document.querySelectorAll('#tabs .tab').forEach(tab => {
     tab.classList.add('is-active');
   });
 });
+
+/* 「支援する」ボタン（config.supportButtonUrl があればそこへ、無ければリターン一覧へ） */
+function supportClick(){
+  const url = String((CONFIG.supportButtonUrl || '')).trim();
+  if (url) { window.location.href = url; }
+  else { document.getElementById('rewards').scrollIntoView({ behavior: 'smooth' }); }
+}
 
 /* 支援モーダル */
 function openModal(reward, price){

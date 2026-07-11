@@ -633,6 +633,7 @@ const TEMPLATES = {
   rewardItem: () => ({
     badge:'', badgeType:'normal', image:'', imageNote:'🎁 新リターン', imageGreen:false,
     price:3000, title:'新しいリターン', desc:'説明文を入力してください。',
+    buttonUrl:'', buttonLabel:'このリターンを選ぶ',
     stockLeft:'無制限', stockTotal:null, delivery:'2026年◯月お届け', featured:false, soldout:false
   }),
   storyBlock: (t) => {
@@ -720,6 +721,7 @@ function sectionBasic(){
       ${input('支援者数（人）','config.backers',{type:'number',dataType:'number'})}
       ${deadlineField()}
     </div>
+    ${input('「支援する」ボタンのリンク先URL','config.supportButtonUrl',{placeholder:'https://frdirect-asp.com/p/r/...',hint:'ページ上部などの「このプロジェクトを支援する」ボタンの飛び先。空欄=リターン一覧へ移動（おすすめ）'})}
   </div>
   <div class="panel"><h2>タイトル・ロゴ</h2>
     ${input('ブラウザのタブに出るタイトル','meta.pageTitle')}
@@ -864,6 +866,8 @@ function rewardCard(r, i){
     </div>
     ${input('リターン名', `rewards.items.${i}.title`)}
     ${textarea('説明文', `rewards.items.${i}.desc`, {rows:2, hint:'改行は <code>&lt;br&gt;</code>'})}
+    ${input('ボタンのリンク先URL（MyASPの決済リンク）', `rewards.items.${i}.buttonUrl`, {placeholder:'https://frdirect-asp.com/p/r/...', hint:'ここにMyASPの申込リンクを貼ると、ボタンから直接決済ページへ移動します。空欄=デモ画面'})}
+    ${input('ボタンの文字', `rewards.items.${i}.buttonLabel`, {placeholder:'このリターンを選ぶ'})}
     <div class="row2">
       ${input('残り数（数字 か 無制限）', `rewards.items.${i}.stockLeft`, {dataType:'stock'})}
       ${input('総数（空欄=表示しない）', `rewards.items.${i}.stockTotal`, {type:'number',dataType:'numberOrNull'})}
