@@ -11,11 +11,13 @@
                 → GitHubトークン不要。反映は一瞬。公開のたびに backups/ へ自動バックアップ。
      'github' … GitHubリポジトリを更新（GitHub Pages運用時・トークン必要）
 
-   ■ 設置手順（管理者・1回だけ）
-   1) このファイルを index.html と同じフォルダにアップロード
-      例: https://mokumoku358.biz/crowdfunding/editor-api.php
-   2) 同じフォルダに editor-config.php を作成して下記を記入
-      （※GitHubには絶対にコミットしない。.gitignore で除外済み）
+   ■ 設置手順（1回だけ）
+   このファイルを index.html と同じフォルダにアップロードするだけ。
+   設定ファイルもパスワードも【不要】で、すぐに使えます。
+
+   ■ パスワードを掛けたい場合（任意）
+   同じフォルダに editor-config.php を作成して下記を記入
+   （※GitHubには絶対にコミットしない。.gitignore で除外済み）
 
       <?php
       $EDITOR_PASSWORD = 'メンバー共通のパスワード';
@@ -25,9 +27,6 @@
       $GITHUB_OWNER  = 'o-arakawa';
       $GITHUB_REPO   = 'oda-crowdfunding';
       $GITHUB_BRANCH = 'main';
-
-   3) 編集アプリの「🔐 接続設定」→「自社サーバー経由」で
-      このファイルのURLと共通パスワードを設定
    ============================================================ */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -36,24 +35,26 @@ header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit; }
 
+/* 設定ファイル（editor-config.php）は【任意】。
+   無い場合は「ローカル直接更新・パスワード無し」で動作します。 */
+$EDITOR_PASSWORD = '';
+$MODE = 'local';
 $cfgFile = __DIR__ . '/editor-config.php';
-if (!file_exists($cfgFile)) {
-  http_response_code(500);
-  echo json_encode(['error' => 'サーバーに editor-config.php が設置されていません（設置手順はeditor-api.php冒頭を参照）'], JSON_UNESCAPED_UNICODE);
-  exit;
-}
-require $cfgFile;
-if (!isset($MODE)) $MODE = 'local';
+if (file_exists($cfgFile)) { require $cfgFile; }
+if (!isset($MODE) || $MODE === '') $MODE = 'local';
+if (!isset($EDITOR_PASSWORD)) $EDITOR_PASSWORD = '';
 
 $in = json_decode(file_get_contents('php://input'), true);
 if (!is_array($in)) { http_response_code(400); echo json_encode(['error' => 'リクエスト形式が不正です'], JSON_UNESCAPED_UNICODE); exit; }
 
-/* パスワード確認（総当たり対策で少し待つ） */
-if (!isset($in['password']) || !hash_equals((string)$EDITOR_PASSWORD, (string)$in['password'])) {
-  usleep(500000);
-  http_response_code(401);
-  echo json_encode(['error' => 'パスワードが違います'], JSON_UNESCAPED_UNICODE);
-  exit;
+/* パスワードが設定されている場合のみ照合（総当たり対策で少し待つ） */
+if ($EDITOR_PASSWORD !== '') {
+  if (!isset($in['password']) || !hash_equals((string)$EDITOR_PASSWORD, (string)$in['password'])) {
+    usleep(500000);
+    http_response_code(401);
+    echo json_encode(['error' => 'パスワードが違います（🔐接続設定で共通パスワードを入力してください）'], JSON_UNESCAPED_UNICODE);
+    exit;
+  }
 }
 
 function fail($msg, $status = 502) {

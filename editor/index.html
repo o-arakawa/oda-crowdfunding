@@ -64,11 +64,37 @@ button{font-family:inherit;cursor:pointer}
 }
 .sidenav button.on{background:var(--primary-light);color:var(--primary-dark);font-weight:700}
 .main{flex-grow:1;padding:24px;max-width:900px}
+/* ---------- 下部固定バー（スマホ用） ---------- */
+.bottombar{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;
+  background:#fff;border-top:1px solid var(--border);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+  gap:8px;box-shadow:0 -2px 12px rgba(0,0,0,.08);
+}
+.bottombar button{border-radius:10px;padding:13px;font-size:14.5px;border:none}
+.bottombar .bb-preview{flex:1;background:#fff;border:1.5px solid var(--primary);color:var(--primary);font-weight:700}
+.bottombar .bb-publish{flex:1.4;background:var(--accent);color:#fff;font-weight:800}
+
 @media(max-width:720px){
   .wrap{flex-direction:column}
-  .sidenav{width:100%;display:flex;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border);padding:8px}
-  .sidenav button{white-space:nowrap;width:auto}
-  .main{padding:16px}
+  .sidenav{
+    width:100%;display:flex;overflow-x:auto;border-right:none;
+    border-bottom:1px solid var(--border);padding:8px;
+    position:sticky;top:0;z-index:40;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);
+    -webkit-overflow-scrolling:touch;
+  }
+  .sidenav button{white-space:nowrap;width:auto;padding:12px 14px;font-size:14px}
+  .main{padding:14px 12px 100px}
+  .panel{padding:16px 14px}
+  .topbar{padding:8px 10px;gap:6px}
+  .topbar__title{font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar__title small{display:none}
+  .tb-btn{padding:9px 10px;font-size:12px;white-space:nowrap}
+  .tb-btn--hide-sp{display:none}
+  .wys-bar{position:static}
+  #toast{bottom:86px}
+  .bottombar{display:flex}
 }
 
 /* ---------- フォーム部品 ---------- */
@@ -84,7 +110,7 @@ button{font-family:inherit;cursor:pointer}
 .field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;color:#374151}
 .field input[type=text],.field input[type=number],.field input[type=password],
 .field input[type=datetime-local],.field select,.field textarea{
-  width:100%;padding:10px 12px;font-size:14px;
+  width:100%;padding:11px 12px;font-size:16px; /* 16px以上 = スマホで自動ズームしない */
   border:1px solid var(--border);border-radius:8px;
   font-family:inherit;background:#fff;
 }
@@ -113,8 +139,8 @@ button{font-family:inherit;cursor:pointer}
 }
 .item-card__ctrl{margin-left:auto;display:flex;gap:4px}
 .icon-btn{
-  border:1px solid var(--border);background:#fff;border-radius:6px;
-  width:30px;height:30px;font-size:13px;line-height:1;
+  border:1px solid var(--border);background:#fff;border-radius:8px;
+  width:38px;height:38px;font-size:15px;line-height:1;
 }
 .icon-btn:hover{background:var(--primary-light)}
 .icon-btn--del:hover{background:#fde8e4;border-color:var(--danger);color:var(--danger)}
@@ -150,7 +176,7 @@ button{font-family:inherit;cursor:pointer}
 }
 .wys-bar button,.wys-bar select{
   border:1px solid var(--border);background:#fff;border-radius:6px;
-  padding:5px 9px;font-size:12.5px;min-height:30px;
+  padding:7px 10px;font-size:12.5px;min-height:36px;
 }
 .wys-bar button:hover{background:var(--primary-light)}
 .tb-color{
@@ -163,7 +189,7 @@ button{font-family:inherit;cursor:pointer}
   background:#fff;border:1px solid var(--border);
   border-radius:0 0 8px 8px;
   padding:16px 20px;min-height:120px;
-  line-height:1.8;font-size:15px;
+  line-height:1.8;font-size:16px; /* 16px以上 = スマホで自動ズームしない */
   overflow-wrap:break-word;
 }
 .wys:focus{outline:2px solid var(--primary);outline-offset:-2px}
@@ -218,10 +244,16 @@ code{background:#eef0ec;border-radius:4px;padding:1px 6px;font-size:12px}
 <div class="topbar">
   <div class="topbar__title">📝 クラファンページ 編集アプリ<small>宮古島薬草リトリート 第2弾</small></div>
   <button class="tb-btn" onclick="loadPublishedIntoDraft()">↺ 公開版を読み込む</button>
-  <button class="tb-btn" onclick="openPreview()">👁 プレビュー</button>
-  <button class="tb-btn tb-btn--publish" onclick="publish()">🚀 公開する</button>
+  <button class="tb-btn tb-btn--hide-sp" onclick="openPreview()">👁 プレビュー</button>
+  <button class="tb-btn tb-btn--publish tb-btn--hide-sp" onclick="publish()">🚀 公開する</button>
 </div>
 <div class="status-line" id="statusLine">読み込み中…</div>
+
+<!-- スマホ用の下部固定バー -->
+<div class="bottombar">
+  <button class="bb-preview" onclick="openPreview()">👁 プレビュー</button>
+  <button class="bb-publish" onclick="publish()">🚀 公開する</button>
+</div>
 
 <div class="wrap">
   <nav class="sidenav" id="sidenav"></nav>
@@ -394,7 +426,10 @@ function saveDraft(){
     setStatus(`下書きを自動保存しました（${new Date().toLocaleTimeString('ja-JP')}）— まだ公開されていません。反映するには「🚀 公開する」`);
   }, 400);
 }
-function setStatus(msg){ document.getElementById('statusLine').textContent = msg; }
+function setStatus(msg, isHtml){
+  const el = document.getElementById('statusLine');
+  if (isHtml) el.innerHTML = msg; else el.textContent = msg;
+}
 
 /* 旧形式のストーリー（h2/p/図…のブロック）を自由編集(rich)へ自動変換 */
 const SPECIAL_TYPES = ['numbers','owner','funds','schedule','stretch'];
@@ -486,11 +521,11 @@ async function loadPublishedIntoDraft(){
    ============================================================ */
 async function publish(){
   if (settings.mode === 'proxy'){
-    if (!settings.proxyUrl || !settings.proxyPass){ currentTab='settings'; render(); toast('「🔐 接続設定」で中継APIのURLとパスワードを設定してください', true); return; }
+    if (!settings.proxyUrl){ currentTab='settings'; render(); toast('「🔐 接続設定」で中継APIのURLを設定してください', true); return; }
   } else if (!settings.token){
     currentTab='settings'; render(); toast('「🔐 接続設定」でアクセストークンを設定してください', true); return;
   }
-  if (!confirm(`本番サイトに公開します。よろしいですか？\n\n反映先: ${siteUrl()}\n（反映まで1〜2分かかります）`)) return;
+  if (!confirm(`本番サイトに公開します。よろしいですか？\n\n反映先: ${siteUrl()}`)) return;
   try {
     setStatus('公開処理中…');
     const jsonText = JSON.stringify(state, null, 2).replace(/<\//g, '<\\/');
@@ -519,8 +554,9 @@ async function publish(){
       }
     }
     publishedHtmlCache = '';
-    setStatus('✅ 公開しました！サイトへの反映まで1〜2分お待ちください。');
-    toast('🚀 公開しました！反映まで1〜2分かかります');
+    const wait = (settings.mode === 'proxy') ? '' : '（反映まで1〜2分かかります）';
+    setStatus(`✅ 公開しました！${wait} <a href="${siteUrl()}?v=${Date.now()}" target="_blank" rel="noopener"><strong>サイトを確認する →</strong></a>`, true);
+    toast('🚀 公開しました！');
   } catch(e) {
     setStatus('公開エラー: ' + e.message);
     toast(e.message, true);
@@ -563,7 +599,7 @@ async function uploadToField(file, bindPath){
     if (!path) return;
     setPath(state, bindPath, path);
     saveDraft(); render();
-    toast('✅ 画像をアップロードしました（公開すると本番にも反映）');
+    toast('✅ 画像を設定しました。「🚀 公開する」でサイトに反映されます');
   } catch(e){ toast(e.message, true); }
 }
 
@@ -739,8 +775,8 @@ function wysToolbar(i){
     <button data-tb="underline" title="下線"><u>U</u></button>
     <label class="tb-color" title="文字色">A<input type="color" data-tb="foreColor" value="#E8744D"></label>
     <label class="tb-color" title="マーカー">🖍<input type="color" data-tb="hiliteColor" value="#FBE6DC"></label>
-    <button data-tb="justifyLeft" title="左寄せ">⯇</button>
-    <button data-tb="justifyCenter" title="中央寄せ">⯐</button>
+    <button data-tb="justifyLeft" title="左寄せ">左寄せ</button>
+    <button data-tb="justifyCenter" title="中央寄せ">中央寄せ</button>
     <button data-tb="insertUnorderedList" title="箇条書き">• リスト</button>
     <button data-tb="link" title="リンク">🔗</button>
     <button data-tb="image" title="画像を挿入">🖼 画像</button>
@@ -978,10 +1014,10 @@ function sectionSettings(){
       <div class="field"><label>中継APIのURL（自社サーバーに置いた editor-api.php のURL）</label>
         <input type="text" id="setProxyUrl" value="${esc(settings.proxyUrl)}" placeholder="https://あなたのドメイン/editor-api.php">
       </div>
-      <div class="field"><label>共通パスワード</label>
-        <input type="password" id="setProxyPass" value="${esc(settings.proxyPass)}" placeholder="管理者から教えてもらったパスワード">
+      <div class="field"><label>共通パスワード（設定していない場合は空欄のままでOK）</label>
+        <input type="password" id="setProxyPass" value="${esc(settings.proxyPass)}" placeholder="未設定なら空欄でOK">
       </div>
-      <p class="hint">✅ この方式なら、編集メンバーは<strong>URLとパスワードを入れるだけ</strong>。GitHubアカウントもトークンも不要です。</p>
+      <p class="hint">✅ 通常は<strong>何も入力せずこのまま使えます</strong>。サーバー側でパスワードを設定した場合のみ入力してください。</p>
     </div>
 
     <div id="tokenFields" style="${settings.mode==='token'?'':'display:none;'}">
@@ -1013,13 +1049,12 @@ function sectionSettings(){
     <button class="add-btn add-btn--sub" onclick="testConnection()">📡 接続テスト</button>
 
     <details class="help">
-      <summary>【管理者向け】自社サーバー経由モードのセットアップ</summary>
-      <ol>
-        <li><code>editor-api.php</code> をサイト本体（index.html）と同じフォルダにアップロード</li>
-        <li>同じフォルダに <code>editor-config.php</code> を作成し、共通パスワードを記入（見本は editor-api.php の冒頭コメント。$MODE='local' ならGitHubトークンは不要）</li>
-        <li>編集メンバーには「編集アプリのURL・共通パスワード」を共有するだけ（中継APIのURLは自動入力済み）</li>
-      </ol>
-      <p>公開のたびにサーバー上の backups/ フォルダへ自動バックアップ（最新30世代）が保存されます。</p>
+      <summary>【管理者向け】セットアップと安全設定</summary>
+      <ul>
+        <li>設置は <code>editor-api.php</code> をサイト本体（index.html）と同じフォルダに置くだけ。<strong>設定ファイル・パスワードは不要</strong>ですぐ使えます。</li>
+        <li>パスワードを掛けたい場合のみ、同じフォルダに <code>editor-config.php</code> を作成（見本は editor-api.php の冒頭コメント）。</li>
+        <li>公開のたびにサーバー上の <code>backups/</code> フォルダへ自動バックアップ（最新30世代）。誤って消してもここから戻せます。</li>
+      </ul>
     </details>
   </div>`;
 }

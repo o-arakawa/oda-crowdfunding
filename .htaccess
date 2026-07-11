@@ -1,0 +1,14 @@
+# ============================================================
+# キャッシュ制御
+# HTML（サイト本体・編集アプリ）は常に最新を配信し、
+# 「編集したのに反映されない」を防ぎます。
+# 画像などは1時間キャッシュして表示を速くします。
+# ============================================================
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(jpg|jpeg|png|gif|webp|css|js)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+</IfModule>
