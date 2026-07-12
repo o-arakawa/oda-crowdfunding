@@ -1,0 +1,14 @@
+{
+  "version": "v2.0.0",
+  "generated": "2026-07-12",
+  "files": {
+    "index.html": "a59ec78f274190fcd305ff6d4f641675f6e58a457a804d55a9b03e6254f4f898",
+    "editor/index.html": "b6af7f32eda0315eec3e0b1b4860acd2346692392ed3236a9a9579691ca521ec",
+    "editor-api.php": "fbe7c2ba07277ea5cd05fe42b89d839e803a28c647c98bcf85528d714c7da9fd",
+    "update.php": "c1c2af1cd3787da5eb32033915a3e822dfb327323a18e993b9f6788b71f1435a",
+    ".htaccess": "f2d1b87afba585ae7fe6fce862493345f1316d35a2b79d8b35a103ada537bc39",
+    "editor-config.sample.php": "a67032f8cea8febc21545e6181d4ce74fe855df1d9b67667f355110bed50a8ba",
+    "docs/myasp-template.csv": "1d94a00def9eaf04915871d5ae03c0d16b3d4721b639bf081f097b76491d0b14",
+    "docs/myasp-gas.js.txt": "8a3cd265abd6f4c095dc2657ad71a07b1903102bd8dfdd63b4c5d054862f408f"
+  }
+}
