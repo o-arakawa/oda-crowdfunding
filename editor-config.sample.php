@@ -22,6 +22,11 @@ return [
   /* update.php の非常用キー（編集画面が壊れた時の復旧用・32文字以上推奨） */
   'recovery_key' => 'ここを長いランダム文字列に変更',
 
+  /* 公開モード
+     'direct'   = ログインした利用者なら誰でもすぐ公開できる（既定）
+     'approval' = 申請者と異なる承認者2名の承認がないと公開できない */
+  'publish_mode' => 'direct',
+
   /* 固定版更新の取得元GitHubリポジトリ */
   'github' => ['owner' => 'o-arakawa', 'repo' => 'oda-crowdfunding'],
 

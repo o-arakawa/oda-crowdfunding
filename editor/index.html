@@ -278,6 +278,7 @@ let CSRF = '';
 let ME = null;              /* {id,name,role} */
 let DRAFT = null;           /* draftメタ */
 let CONTENT = null;         /* 編集中コンテンツ */
+let PUBLISH_MODE = 'direct';/* 'direct'=誰でも即公開 / 'approval'=承認者2名 */
 let LOCKED = true;          /* 編集不可状態 */
 let currentTab = 'page';
 let dirty = false;
@@ -385,6 +386,7 @@ async function enterApp(){
 async function loadState(){
   const r = await api('get_state');
   CSRF = r.csrf; ME = r.user;
+  PUBLISH_MODE = (r.publishMode === 'approval') ? 'approval' : 'direct';
   DRAFT = r.draft; CONTENT = r.content;
   if (r.mustChange){ show('viewChangePw'); return; }
   normalizeContent();
@@ -519,6 +521,35 @@ async function doApprove(){
     catch(err){ toast(err.message, true); await loadState(); }
   };
 }
+/* 直接公開モード: 承認なしでそのまま本番へ */
+async function doPublishDirect(){
+  await flushSave();
+  if (dirty){ toast('保存できていないため公開できません', true); return; }
+  openModal(`<h3>本番サイトに公開します</h3>
+    <p>実行すると本番サイトが即時更新されます。<br>（更新前の状態は自動バックアップされるので、あとから戻せます）</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="mCancel">キャンセル</button>
+      <button class="btn btn-primary" id="mGo">🚀 公開する</button>
+    </div>`);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mGo').onclick = async ()=>{
+    closeModal();
+    try{
+      const r = await api('publish', {rev: DRAFT.rev});
+      openModal(`<h3>公開しました</h3><p>本番サイトに反映されました（${esc(r.publishedAt)}）。</p>
+        <div class="modal-actions">
+          <a class="btn btn-green" href="${esc(SITE_BASE)}?v=${Date.now()}" target="_blank" rel="noopener">サイトを確認する</a>
+          <button class="btn btn-outline" id="mOk">閉じる</button>
+        </div>`);
+      document.getElementById('mOk').onclick = closeModal;
+      await loadState();
+    }catch(err){
+      if (err.data && err.data.fieldErrors){ closeModal(); showFieldErrors(err.data.fieldErrors); }
+      else { toast(err.message, true); await loadState(); }
+    }
+  };
+}
+
 async function doPublish(){
   openModal(`<h3>2人目として承認し、本番公開します</h3>
     <p>プレビューと公開前チェックは確認しましたか？<br>実行すると本番サイトが即時更新されます（更新前の状態は自動バックアップされます）。</p>
@@ -754,6 +785,11 @@ document.getElementById('spnavSel').addEventListener('change', e=>{
 });
 
 function primaryAction(){
+  if (PUBLISH_MODE === 'direct'){
+    /* 直接公開モード: ログインしていれば誰でも公開ボタン */
+    if (!LOCKED && canEdit()) return {label:'🚀 本番公開する', cls:'btn-primary', fn:doPublishDirect};
+    return null;
+  }
   if (!LOCKED && (ME.role === 'editor' || true) && canEdit()){
     return {label:'承認を依頼する', cls:'btn-primary', fn:()=>doRequestApproval(false)};
   }

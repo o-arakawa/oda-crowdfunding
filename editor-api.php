@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-const CF_VERSION = '2.0.0';
+const CF_VERSION = '2.1.0';
 
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
@@ -703,6 +703,17 @@ function datasource_test(string $url): array {
 }
 
 /* ============================================================
+   公開モード
+   'direct'   = ログインした利用者なら誰でも即公開できる（既定）
+   'approval' = 申請者と異なる承認者2名の承認で公開（editor-config.php で
+                'publish_mode' => 'approval' を設定した場合）
+   ============================================================ */
+function cf_publish_mode(): string {
+  $m = (string)(cf_config()['publish_mode'] ?? 'direct');
+  return $m === 'approval' ? 'approval' : 'direct';
+}
+
+/* ============================================================
    ルーティング
    ============================================================ */
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204); exit; }
@@ -821,6 +832,7 @@ switch ($action) {
       'mustChange' => !empty($u['must_change']),
       'csrf' => cf_csrf(),
       'version' => CF_VERSION,
+      'publishMode' => cf_publish_mode(),
       'draft' => draft_public($d),
       'content' => $d['content'],
     ]);
@@ -942,20 +954,28 @@ switch ($action) {
   }
 
   case 'publish': {
-    $u = require_auth('approver');
+    $direct = (cf_publish_mode() === 'direct');
+    $u = require_auth($direct ? 'editor' : 'approver');
     csrf_check($in);
     $lock = cf_lock();
     $d = draft_load();
     if ((int)($in['rev'] ?? 0) !== (int)$d['rev']) { cf_unlock($lock); fail('改訂番号が一致しません（内容が変更された可能性）', 409, ['currentRev' => $d['rev']]); }
-    if ($d['state'] !== 'approved1') { cf_unlock($lock); fail('公開には1人目の承認が必要です（現在: ' . $d['state'] . '）', 409); }
-    if ($u['id'] === $d['requestedBy']) { cf_unlock($lock); fail('申請者本人は公開承認できません', 403); }
-    $first = $d['approvals'][0]['user'] ?? '';
-    if ($u['id'] === $first) { cf_unlock($lock); fail('同じ利用者が2回承認することはできません。別の承認者が必要です', 403); }
+    if (!$direct) {
+      /* 承認モード: 申請者と異なる承認者2名が必要 */
+      if ($d['state'] !== 'approved1') { cf_unlock($lock); fail('公開には1人目の承認が必要です（現在: ' . $d['state'] . '）', 409); }
+      if ($u['id'] === $d['requestedBy']) { cf_unlock($lock); fail('申請者本人は公開承認できません', 403); }
+      $first = $d['approvals'][0]['user'] ?? '';
+      if ($u['id'] === $first) { cf_unlock($lock); fail('同じ利用者が2回承認することはできません。別の承認者が必要です', 403); }
+    }
     $errors = []; $warnings = [];
     $clean = validate_content($d['content'], $errors, $warnings);
     if ($errors) { cf_unlock($lock); fail('公開前チェックでエラーが見つかりました', 422, ['fieldErrors' => $errors]); }
     published_write($clean);
-    $d['approvals'][] = ['user' => $u['id'], 'at' => date('Y-m-d H:i:s'), 'rev' => $d['rev']];
+    if ($direct) {
+      $d['approvals'] = [];
+    } else {
+      $d['approvals'][] = ['user' => $u['id'], 'at' => date('Y-m-d H:i:s'), 'rev' => $d['rev']];
+    }
     $d['state'] = 'published';
     $d['content'] = $clean;
     $d['publishedAt'] = date('Y-m-d H:i:s');
@@ -963,7 +983,7 @@ switch ($action) {
     js_save('draft.json', $d);
     js_save('published.json', ['at' => $d['publishedAt'], 'by' => $u['id'], 'rev' => $d['rev'], 'content' => $clean]);
     cf_unlock($lock);
-    audit('publish', 'rev=' . $d['rev']);
+    audit($direct ? 'publish_direct' : 'publish', 'rev=' . $d['rev']);
     respond(['ok' => true, 'state' => 'published', 'rev' => $d['rev'], 'publishedAt' => $d['publishedAt']]);
   }
 
