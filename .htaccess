@@ -1,9 +1,18 @@
 # ============================================================
-# キャッシュ制御
-# HTML（サイト本体・編集アプリ）は常に最新を配信し、
-# 「編集したのに反映されない」を防ぎます。
-# 画像などは1時間キャッシュして表示を速くします。
+# アクセス制御・キャッシュ制御
 # ============================================================
+
+# --- 内部資料・データファイルへの直接アクセスを禁止 ---
+<FilesMatch "\.(md|jsonl|log|json|sample)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(editor-config\.php|editor-config\.sample\.php)$">
+  Require all denied
+</FilesMatch>
+# release.json はアップデーターがGitHubから取得するためサーバー上では不要（deny対象のまま）
+
+# --- キャッシュ制御 ---
+# HTML（サイト本体・編集画面）は常に最新を配信
 <IfModule mod_headers.c>
   <FilesMatch "\.(html)$">
     Header set Cache-Control "no-cache, must-revalidate"

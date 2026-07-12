@@ -3,1188 +3,1313 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>編集アプリ | 織田剛 クラウドファンディング</title>
+<title>編集システム | 宮古島薬草リトリート クラウドファンディング</title>
 <style>
 :root{
-  --primary:#2D6A4F;
-  --primary-dark:#1E4A37;
-  --primary-light:#E3EFE8;
-  --accent:#E8744D;
-  --bg:#F4F5F3;
-  --card:#FFFFFF;
-  --text:#1A1A1A;
-  --muted:#6B7280;
-  --border:#E0E2DD;
-  --danger:#C0442E;
-  --radius:10px;
-  --shadow:0 2px 10px rgba(0,0,0,.06);
+  --primary:#2D6A4F; --primary-dark:#1E4A37; --primary-light:#E3EFE8;
+  --accent:#E8744D; --accent-dark:#C95A36;
+  --bg:#F4F5F3; --card:#FFFFFF; --text:#1A1A1A; --muted:#6B7280;
+  --border:#E0E2DD; --danger:#C0442E; --warn-bg:#FFF7E6; --warn-bd:#E8D8A8;
+  --radius:10px; --shadow:0 2px 10px rgba(0,0,0,.06);
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
-  font-size:14px;line-height:1.7;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;font-size:14px;line-height:1.7}
 a{color:var(--primary)}
-button{font-family:inherit;cursor:pointer}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:3px solid #3B82F6;outline-offset:1px}
+button:disabled{opacity:.5;cursor:not-allowed}
 
-/* ---------- トップバー ---------- */
-.topbar{
-  position:sticky;top:0;z-index:50;
-  background:var(--primary);color:#fff;
-  display:flex;align-items:center;gap:10px;
-  padding:10px 16px;flex-wrap:wrap;
-}
-.topbar__title{font-weight:800;font-size:15px;margin-right:auto}
-.topbar__title small{display:block;font-weight:400;font-size:10px;opacity:.8}
-.tb-btn{
-  border:none;border-radius:8px;padding:9px 14px;
-  font-size:13px;font-weight:700;
-  background:rgba(255,255,255,.14);color:#fff;
-}
-.tb-btn:hover{background:rgba(255,255,255,.25)}
-.tb-btn--publish{background:var(--accent)}
-.tb-btn--publish:hover{background:#d05f38}
-.status-line{
-  background:#fff8e8;border-bottom:1px solid #eadfb8;
-  padding:6px 16px;font-size:12px;color:#7a6a30;
-}
-
-/* ---------- レイアウト ---------- */
-.wrap{display:flex;min-height:calc(100vh - 60px)}
-.sidenav{
-  width:190px;flex-shrink:0;padding:16px 8px;
-  border-right:1px solid var(--border);background:#fff;
-}
-.sidenav button{
-  display:block;width:100%;text-align:left;
-  background:transparent;border:none;border-radius:8px;
-  padding:10px 12px;font-size:13.5px;color:var(--text);
-  margin-bottom:2px;
-}
-.sidenav button.on{background:var(--primary-light);color:var(--primary-dark);font-weight:700}
-.main{flex-grow:1;padding:24px;max-width:900px}
-/* ---------- 下部固定バー（スマホ用） ---------- */
-.bottombar{
-  display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;
-  background:#fff;border-top:1px solid var(--border);
-  padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
-  gap:8px;box-shadow:0 -2px 12px rgba(0,0,0,.08);
-}
-.bottombar button{border-radius:10px;padding:13px;font-size:14.5px;border:none}
-.bottombar .bb-preview{flex:1;background:#fff;border:1.5px solid var(--primary);color:var(--primary);font-weight:700}
-.bottombar .bb-publish{flex:1.4;background:var(--accent);color:#fff;font-weight:800}
-
-@media(max-width:720px){
-  .wrap{flex-direction:column}
-  .sidenav{
-    width:100%;display:flex;overflow-x:auto;border-right:none;
-    border-bottom:1px solid var(--border);padding:8px;
-    position:sticky;top:0;z-index:40;
-    box-shadow:0 2px 8px rgba(0,0,0,.05);
-    -webkit-overflow-scrolling:touch;
-  }
-  .sidenav button{white-space:nowrap;width:auto;padding:12px 14px;font-size:14px}
-  .main{padding:14px 12px 100px}
-  .panel{padding:16px 14px}
-  .topbar{padding:8px 10px;gap:6px}
-  .topbar__title{font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .topbar__title small{display:none}
-  .tb-btn{padding:9px 10px;font-size:12px;white-space:nowrap}
-  .tb-btn--hide-sp{display:none}
-  .wys-bar{position:static}
-  #toast{bottom:86px}
-  .bottombar{display:flex}
-}
-
-/* ---------- フォーム部品 ---------- */
-.panel{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:var(--radius);padding:20px;margin-bottom:16px;
-  box-shadow:var(--shadow);
-}
-.panel h2{font-size:16px;margin:0 0 14px;color:var(--primary-dark)}
-.panel h3{font-size:14px;margin:18px 0 8px}
-.hint{font-size:12px;color:var(--muted);margin:4px 0 12px}
-.field{margin-bottom:14px}
+/* ---------- 画面共通 ---------- */
+.hidden{display:none !important}
+.center-card{max-width:420px;margin:8vh auto;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:32px 28px;box-shadow:var(--shadow)}
+.center-card h1{font-size:19px;color:var(--primary-dark);margin:0 0 6px}
+.center-card .sub{font-size:12.5px;color:var(--muted);margin:0 0 20px}
+.field{margin-bottom:16px}
 .field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;color:#374151}
+.field .req{color:var(--danger);font-size:11px;margin-left:6px}
 .field input[type=text],.field input[type=number],.field input[type=password],
 .field input[type=datetime-local],.field select,.field textarea{
-  width:100%;padding:11px 12px;font-size:16px; /* 16px以上 = スマホで自動ズームしない */
-  border:1px solid var(--border);border-radius:8px;
-  font-family:inherit;background:#fff;
+  width:100%;padding:11px 12px;font-size:16px;border:1px solid var(--border);border-radius:8px;font-family:inherit;background:#fff;min-height:44px;
 }
 .field textarea{min-height:72px;line-height:1.7}
-.field input:focus,.field textarea:focus,.field select:focus{
-  outline:2px solid var(--primary);outline-offset:-1px;
-}
+.field .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.field.err input,.field.err textarea,.field.err select{border-color:var(--danger);background:#FFF6F4}
+.field .errmsg{font-size:12px;color:var(--danger);font-weight:700;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:700}
+.btn-block{display:flex;width:100%}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-green{background:var(--primary);color:#fff}
+.btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-danger-outline{background:#fff;color:var(--danger);border:1.5px solid var(--danger)}
+.btn-small{padding:8px 12px;font-size:13px;min-height:38px}
+.notice{border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:14px}
+.notice-err{background:#FDEBE7;color:#B33A24;border:1px solid #F1C4B8}
+.notice-warn{background:var(--warn-bg);border:1px solid var(--warn-bd);color:#7a6a30}
+.notice-info{background:#EAF2FD;border:1px solid #C9DDF6;color:#1D4E89}
+
+/* ---------- アプリレイアウト ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:var(--primary);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+.topbar .ttl{font-weight:800;font-size:14px;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .who{font-size:12px;background:rgba(255,255,255,.15);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.tb-btn{border:none;border-radius:8px;padding:9px 13px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;min-height:40px}
+.tb-btn:hover{background:rgba(255,255,255,.25)}
+.tb-btn--primary{background:var(--accent)}
+.tb-btn--primary:hover{background:var(--accent-dark)}
+
+.statusbar{background:#fff;border-bottom:1px solid var(--border);padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.state-badge{font-size:12px;font-weight:800;border-radius:999px;padding:4px 14px;white-space:nowrap}
+.st-draft{background:#EEF0EC;color:#374151}
+.st-pending{background:#FFF3D6;color:#8a6d1a}
+.st-approved1{background:#E3EFFD;color:#1D4E89}
+.st-published{background:#E9F6EE;color:#1E6B43}
+.st-rejected{background:#FDEBE7;color:#B33A24}
+#warnBar{margin:10px 14px 0}
+
+.wrap{display:flex;min-height:calc(100vh - 120px)}
+.sidenav{width:190px;flex-shrink:0;padding:14px 8px;border-right:1px solid var(--border);background:#fff}
+.sidenav button{display:block;width:100%;text-align:left;background:transparent;border:none;border-radius:8px;padding:12px;font-size:13.5px;color:var(--text);margin-bottom:2px}
+.sidenav button.on{background:var(--primary-light);color:var(--primary-dark);font-weight:700}
+.spnav{display:none;padding:10px 14px;background:#fff;border-bottom:1px solid var(--border)}
+.spnav select{width:100%;padding:11px;font-size:16px;border:1px solid var(--border);border-radius:8px;min-height:44px}
+.main{flex-grow:1;padding:20px;max-width:920px}
+
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.panel h2{font-size:16px;margin:0 0 12px;color:var(--primary-dark)}
+.panel h3{font-size:14px;margin:16px 0 8px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-@media(max-width:600px){.row2,.row3{grid-template-columns:1fr}}
-.check{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
-.check input{width:16px;height:16px}
+@media(max-width:640px){.row2,.row3{grid-template-columns:1fr}}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0;min-height:44px}
+.check input{width:20px;height:20px}
 
-/* アイテムカード（リターン・ブロック等） */
-.item-card{
-  border:1px solid var(--border);border-radius:var(--radius);
-  padding:16px;margin-bottom:14px;background:#FBFCFA;
-  position:relative;
-}
-.item-card__head{
-  display:flex;align-items:center;gap:8px;margin-bottom:12px;
-}
-.item-card__type{
-  font-size:11px;font-weight:800;color:var(--primary-dark);
-  background:var(--primary-light);border-radius:999px;padding:3px 12px;
-}
-.item-card__ctrl{margin-left:auto;display:flex;gap:4px}
-.icon-btn{
-  border:1px solid var(--border);background:#fff;border-radius:8px;
-  width:38px;height:38px;font-size:15px;line-height:1;
-}
-.icon-btn:hover{background:var(--primary-light)}
-.icon-btn--del:hover{background:#fde8e4;border-color:var(--danger);color:var(--danger)}
-.add-row{
-  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
-  padding:12px;border:1.5px dashed var(--border);border-radius:var(--radius);
-  margin-bottom:14px;background:#fff;
-}
-.add-btn{
-  background:var(--primary);color:#fff;border:none;border-radius:8px;
-  padding:9px 16px;font-size:13px;font-weight:700;
-}
-.add-btn--sub{background:#fff;color:var(--primary);border:1px solid var(--primary);padding:6px 12px;font-size:12px}
-.sub-item{
-  display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;
-}
+.item-card{border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;background:#FBFCFA}
+.item-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.item-type{font-size:11px;font-weight:800;color:var(--primary-dark);background:var(--primary-light);border-radius:999px;padding:4px 12px}
+.item-ctrl{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.ctl-btn{border:1px solid var(--border);background:#fff;border-radius:8px;min-height:44px;min-width:44px;padding:6px 10px;font-size:12px}
+.ctl-btn:hover{background:var(--primary-light)}
+.ctl-del:hover{background:#fde8e4;border-color:var(--danger);color:var(--danger)}
+.add-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;border:1.5px dashed var(--border);border-radius:var(--radius);margin-bottom:14px;background:#fff}
+.add-btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:11px 16px;font-size:13px;font-weight:700}
+.add-btn--sub{background:#fff;color:var(--primary);border:1px solid var(--primary)}
+.sub-item{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
 .sub-item > .grow{flex-grow:1;display:grid;gap:8px}
-.upload-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.upload-row input[type=text]{flex-grow:1}
-.upload-btn{
-  background:#fff;border:1px solid var(--primary);color:var(--primary);
-  border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;white-space:nowrap;
-}
-.thumb{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
+.upload-btn{background:#fff;border:1px solid var(--primary);color:var(--primary);border-radius:8px;padding:10px 12px;font-size:12.5px;font-weight:700;white-space:nowrap;min-height:44px}
+.thumb{width:88px;height:66px;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
 .thumbs{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
 .thumb-item{display:flex;flex-direction:column;gap:3px}
-.thumb-item .thumb{width:88px;height:66px}
 .thumb-ops{display:flex;gap:3px;justify-content:center}
-.icon-btn--xs{width:28px;height:28px;font-size:12px}
 
-/* ---------- リッチエディタ（WYSIWYG） ---------- */
-.wys-bar{
-  display:flex;flex-wrap:wrap;gap:4px;align-items:center;
-  padding:8px;background:#F0F2EE;
-  border:1px solid var(--border);border-bottom:none;
-  border-radius:8px 8px 0 0;
-  position:sticky;top:52px;z-index:10;
-}
-.wys-bar button,.wys-bar select{
-  border:1px solid var(--border);background:#fff;border-radius:6px;
-  padding:7px 10px;font-size:12.5px;min-height:36px;
-}
+/* リターン折りたたみ一覧 */
+.rw-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap}
+.rw-price{font-weight:800;min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.rw-title{flex:1;min-width:160px;font-size:13.5px}
+.rw-meta{font-size:12px;color:var(--muted);white-space:nowrap}
+.rw-flag{font-size:11px;border-radius:999px;padding:3px 10px;font-weight:700;white-space:nowrap}
+.fl-ok{background:#E9F6EE;color:#1E6B43}
+.fl-soldout{background:#EEF0EC;color:#6B7280}
+.fl-nourl{background:#FFF3D6;color:#8a6d1a}
+
+/* WYSIWYG */
+.wys-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:8px;background:#F0F2EE;border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0}
+.wys-bar button,.wys-bar select{border:1px solid var(--border);background:#fff;border-radius:6px;padding:7px 10px;font-size:12.5px;min-height:40px}
 .wys-bar button:hover{background:var(--primary-light)}
-.tb-color{
-  display:inline-flex;align-items:center;gap:3px;
-  border:1px solid var(--border);background:#fff;border-radius:6px;
-  padding:2px 6px;font-size:12px;min-height:30px;cursor:pointer;
-}
-.tb-color input{width:24px;height:22px;border:none;padding:0;background:none;cursor:pointer}
-.wys{
-  background:#fff;border:1px solid var(--border);
-  border-radius:0 0 8px 8px;
-  padding:16px 20px;min-height:120px;
-  line-height:1.8;font-size:16px; /* 16px以上 = スマホで自動ズームしない */
-  overflow-wrap:break-word;
-}
-.wys:focus{outline:2px solid var(--primary);outline-offset:-2px}
-.wys h2{font-size:22px;padding-left:12px;border-left:5px solid var(--accent);margin:24px 0 12px;line-height:1.4}
-.wys h3{font-size:17px;color:var(--primary);margin:20px 0 8px}
+.tb-color{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--border);background:#fff;border-radius:6px;padding:2px 6px;font-size:12px;min-height:40px;cursor:pointer}
+.tb-color input{width:26px;height:26px;border:none;padding:0;background:none;cursor:pointer}
+.wys{background:#fff;border:1px solid var(--border);border-radius:0 0 8px 8px;padding:16px 18px;min-height:110px;line-height:1.8;font-size:16px;overflow-wrap:break-word}
+.wys[contenteditable="false"]{background:#F6F7F5;color:#4B5563}
+.wys h2{font-size:21px;padding-left:12px;border-left:5px solid var(--accent);margin:22px 0 12px;line-height:1.4}
+.wys h3{font-size:16px;color:var(--primary);margin:18px 0 8px}
 .wys p{margin:0 0 12px}
 .wys ul{padding-left:1.5em}
-.wys .lead-box{background:#FBE6DC;border-radius:10px;padding:16px;color:#C95A36;font-weight:600;margin:16px 0}
-.wys blockquote{background:#FFFEF7;border-left:4px solid #F4A261;padding:12px 16px;color:#7B6A3E;margin:16px 0;border-radius:0 8px 8px 0}
+.wys .lead-box{background:#FBE6DC;border-radius:10px;padding:14px;color:#C95A36;font-weight:600;margin:14px 0}
+.wys blockquote{background:#FFFEF7;border-left:4px solid #F4A261;padding:12px 16px;color:#7B6A3E;margin:14px 0;border-radius:0 8px 8px 0}
 .wys img{max-width:100%;border-radius:10px}
-.wys figure{margin:16px 0}
 .wys .figure{background:linear-gradient(135deg,#FCE7D8,#F4D4B5);border-radius:10px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#8B5A3C;font-size:13px;font-weight:600;overflow:hidden}
 .wys .figure img{width:100%;height:100%;object-fit:cover}
 .wys .ph-note{white-space:pre-line;text-align:center}
-.wys figcaption{text-align:center;font-size:12px;color:var(--muted);margin-top:6px}
 .wys .btn-primary{background:var(--accent);color:#fff;border-radius:8px;text-decoration:none;font-weight:700}
 
-/* プレビューモーダル */
-.pv{
-  position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;
-  display:none;flex-direction:column;
-}
-.pv.on{display:flex}
-.pv__bar{
-  background:#1A1A1A;color:#fff;padding:8px 16px;
-  display:flex;gap:12px;align-items:center;font-size:13px;flex-wrap:wrap;
-}
-.pv__bar .sp-note{opacity:.7}
-.pv__bar button:last-child{margin-left:auto}
-.pv iframe{flex-grow:1;border:none;background:#fff;width:100%}
-.pv__frame-wrap{flex-grow:1;display:flex;justify-content:center;background:#333;overflow:hidden}
-.pv__frame-wrap.sp iframe{max-width:390px}
+/* テーブル */
+.table{width:100%;border-collapse:collapse;font-size:12.5px}
+.table th,.table td{border-bottom:1px solid var(--border);padding:9px 8px;text-align:left;vertical-align:top}
+.table th{color:var(--muted);font-weight:700;white-space:nowrap}
 
-/* トースト */
-#toast{
-  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-  background:#1A1A1A;color:#fff;padding:12px 22px;border-radius:999px;
-  font-size:13px;display:none;z-index:200;max-width:90vw;
-}
+/* モーダル */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal-panel{background:#fff;border-radius:14px;max-width:520px;width:100%;padding:24px;max-height:88vh;overflow:auto}
+.modal-panel h3{margin:0 0 10px;font-size:16px;color:var(--primary-dark)}
+.modal-actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.modal-actions .btn{flex:1}
+
+/* プレビュー */
+.pv{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;flex-direction:column}
+.pv.on{display:flex}
+.pv-bar{background:#1A1A1A;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;font-size:13px;flex-wrap:wrap}
+.pv-bar button:last-child{margin-left:auto}
+.pv iframe{flex-grow:1;border:none;background:#fff;width:100%}
+.pv-wrap{flex-grow:1;display:flex;justify-content:center;background:#333;overflow:hidden}
+.pv-wrap.sp iframe{max-width:390px}
+
+/* 下部固定バー（スマホ・主操作1つ） */
+.bottombar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--border);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+.bottombar .btn{width:100%;font-size:15px;padding:14px}
+
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:12px 22px;border-radius:999px;font-size:13px;display:none;z-index:200;max-width:92vw}
 #toast.on{display:block}
 #toast.err{background:var(--danger)}
 
-details.help{margin:10px 0;font-size:12.5px;color:var(--muted)}
-details.help summary{cursor:pointer;color:var(--primary);font-weight:700}
-details.help ol,details.help ul{padding-left:1.4em;margin:8px 0}
-code{background:#eef0ec;border-radius:4px;padding:1px 6px;font-size:12px}
-.result-box{background:#F0F7F2;border:1px solid #CBE3D3;border-radius:8px;padding:12px 14px;font-size:13px;margin-top:10px}
+@media(max-width:720px){
+  .sidenav{display:none}
+  .spnav{display:block;position:sticky;top:56px;z-index:40}
+  .main{padding:14px 12px 110px}
+  .panel{padding:16px 14px}
+  .bottombar{display:block}
+  #toast{bottom:92px}
+}
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="topbar__title">📝 クラファンページ 編集アプリ<small>宮古島薬草リトリート 第2弾</small></div>
-  <button class="tb-btn" onclick="loadPublishedIntoDraft()">↺ 公開版を読み込む</button>
-  <button class="tb-btn tb-btn--hide-sp" onclick="openPreview()">👁 プレビュー</button>
-  <button class="tb-btn tb-btn--publish tb-btn--hide-sp" onclick="publish()">🚀 公開する</button>
+<!-- ========== ログイン ========== -->
+<div id="viewLogin" class="hidden">
+  <div class="center-card">
+    <h1>編集システム ログイン</h1>
+    <p class="sub">宮古島薬草リトリート クラウドファンディング</p>
+    <div id="loginNotice"></div>
+    <form id="loginForm">
+      <div class="field"><label for="loginId">利用者ID<span class="req">必須</span></label>
+        <input type="text" id="loginId" autocomplete="username" required></div>
+      <div class="field"><label for="loginPw">パスワード<span class="req">必須</span></label>
+        <input type="password" id="loginPw" autocomplete="current-password" required></div>
+      <button type="submit" class="btn btn-primary btn-block">ログイン</button>
+    </form>
+    <p class="sub" style="margin-top:14px">IDやパスワードが不明な場合は管理者に連絡してください。<br>パスワードはこの端末に保存されません。</p>
+  </div>
 </div>
-<div class="status-line" id="statusLine">読み込み中…</div>
 
-<!-- スマホ用の下部固定バー -->
-<div class="bottombar">
-  <button class="bb-preview" onclick="openPreview()">👁 プレビュー</button>
-  <button class="bb-publish" onclick="publish()">🚀 公開する</button>
+<!-- ========== 未設定 ========== -->
+<div id="viewSetup" class="hidden">
+  <div class="center-card">
+    <h1>初期設定が必要です</h1>
+    <p>サーバーに <code>editor-config.php</code> が設置されていないため、編集システムは停止しています。</p>
+    <p class="sub">管理者向け: サーバーの editor-config.sample.php を参考に editor-config.php を設置してください（editor-api.php 冒頭にも手順があります）。</p>
+  </div>
 </div>
 
-<div class="wrap">
-  <nav class="sidenav" id="sidenav"></nav>
-  <main class="main" id="main"></main>
+<!-- ========== 初回パスワード変更 ========== -->
+<div id="viewChangePw" class="hidden">
+  <div class="center-card">
+    <h1>パスワードの変更</h1>
+    <p class="sub" id="pwChangeReason">初回ログインのため、新しいパスワードを設定してください。</p>
+    <div id="pwNotice"></div>
+    <form id="pwForm">
+      <div class="field"><label for="pwOld">現在のパスワード<span class="req">必須</span></label>
+        <input type="password" id="pwOld" autocomplete="current-password" required></div>
+      <div class="field"><label for="pwNew">新しいパスワード（10文字以上）<span class="req">必須</span></label>
+        <input type="password" id="pwNew" autocomplete="new-password" required minlength="10"></div>
+      <div class="field"><label for="pwNew2">新しいパスワード（確認）<span class="req">必須</span></label>
+        <input type="password" id="pwNew2" autocomplete="new-password" required minlength="10"></div>
+      <button type="submit" class="btn btn-primary btn-block">変更して開始</button>
+    </form>
+  </div>
+</div>
+
+<!-- ========== 本体 ========== -->
+<div id="viewApp" class="hidden">
+  <header class="topbar">
+    <span class="ttl">📝 クラファン編集システム</span>
+    <button class="tb-btn" id="btnRefresh" aria-label="最新の状態を確認">最新を確認</button>
+    <button class="tb-btn" id="btnPreview" aria-label="プレビューを表示">プレビュー</button>
+    <span class="who" id="whoami"></span>
+    <button class="tb-btn" id="btnLogout" aria-label="ログアウト">ログアウト</button>
+  </header>
+  <div class="statusbar" role="status">
+    <span id="stateBadge" class="state-badge st-draft">…</span>
+    <span>改訂: <strong id="stRev">-</strong></span>
+    <span>最終保存: <strong id="stSavedBy">-</strong>（<span id="stSavedAt">-</span>）</span>
+    <span>公開中の版: <strong id="stPublished">-</strong></span>
+    <span id="saveIndicator" aria-live="polite"></span>
+  </div>
+  <div id="warnBar"></div>
+  <div id="flowBar" style="margin:10px 14px 0"></div>
+
+  <div class="spnav">
+    <label for="spnavSel" class="hidden">編集する項目</label>
+    <select id="spnavSel" aria-label="編集する項目を選択"></select>
+  </div>
+
+  <div class="wrap">
+    <nav class="sidenav" id="sidenav" aria-label="編集メニュー"></nav>
+    <main class="main" id="main"></main>
+  </div>
+
+  <div class="bottombar" id="bottombar"></div>
 </div>
 
 <!-- プレビュー -->
-<div class="pv" id="pv">
-  <div class="pv__bar">
-    <strong>プレビュー</strong><span class="sp-note">（未公開の下書きを表示中）</span>
-    <button class="tb-btn" onclick="setPvMode('pc')">💻 PC</button>
-    <button class="tb-btn" onclick="setPvMode('sp')">📱 スマホ</button>
-    <button class="tb-btn" onclick="closePreview()">✕ 閉じる</button>
+<div class="pv" id="pv" role="dialog" aria-label="プレビュー">
+  <div class="pv-bar">
+    <strong>プレビュー</strong><span>（保存済みの下書きを表示）</span>
+    <button class="tb-btn" data-pv="pc">パソコン表示</button>
+    <button class="tb-btn" data-pv="sp">スマホ表示</button>
+    <button class="tb-btn" id="pvClose">閉じる</button>
   </div>
-  <div class="pv__frame-wrap" id="pvWrap"><iframe id="pvFrame"></iframe></div>
+  <div class="pv-wrap" id="pvWrap"><iframe id="pvFrame" title="サイトプレビュー"></iframe></div>
 </div>
 
-<div id="toast"></div>
+<!-- 汎用モーダル -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-panel" id="modalPanel"></div>
+</div>
+
+<div id="toast" role="alert"></div>
 
 <script>
+'use strict';
 /* ============================================================
-   設定
+   基本
    ============================================================ */
-const DEFAULT_SETTINGS = {
-  mode: 'proxy',            // 'proxy' = 自社サーバー経由（既定） / 'token' = GitHub直結
-  token: '',
-  owner: 'o-arakawa', repo: 'oda-crowdfunding', branch: 'main',
-  proxyUrl: 'https://mokumoku358.biz/crowdfunding/editor-api.php',
-  proxyPass: '',
-  siteUrl: 'https://mokumoku358.biz/crowdfunding/'
-};
-const LS_DRAFT = 'fd_editor_draft_v1';
-const LS_SETTINGS = 'fd_editor_settings_v1';
-const CONTENT_RE = new RegExp('(<script type="application\\/json" id="content-data">)([\\s\\S]*?)(<\\/' + 'script>)');
+const API = '../editor-api.php';
+const SITE_BASE = new URL('..', location.href).href;
+let CSRF = '';
+let ME = null;              /* {id,name,role} */
+let DRAFT = null;           /* draftメタ */
+let CONTENT = null;         /* 編集中コンテンツ */
+let LOCKED = true;          /* 編集不可状態 */
+let currentTab = 'page';
+let dirty = false;
+let saveTimer = null;
+let saving = false;
+let expandedReward = -1;
 
-let settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}'));
-let state = null;
-let publishedHtmlCache = '';
-let currentTab = 'basic';
+const ROLE_LABEL = {editor:'編集者', approver:'承認者', admin:'管理者'};
+const STATE_LABEL = {draft:'下書き', pending:'承認待ち', approved1:'1名承認済み', published:'公開済み', rejected:'差し戻し'};
+const STATE_CLS = {draft:'st-draft', pending:'st-pending', approved1:'st-approved1', published:'st-published', rejected:'st-rejected'};
+const ACTION_LABEL = {login:'ログイン', logout:'ログアウト', login_fail:'ログイン失敗', login_locked:'ログイン一時停止',
+  change_password:'パスワード変更', save_draft:'下書き保存', request_approval:'承認依頼', cancel_request:'依頼取り下げ',
+  approve_1st:'承認（1人目）', reject:'差し戻し', publish:'公開（2人目承認）', upload_image:'画像登録',
+  restore:'バックアップ復元', user_create:'利用者追加', user_set:'利用者変更', system_update:'システム更新'};
 
-const TABS = [
-  ['basic','⚙️ 基本設定'],
-  ['hero','🖼 ヒーロー'],
-  ['story','📖 ストーリー'],
-  ['rewards','🎁 リターン'],
-  ['faq','❓ FAQ'],
-  ['backers','👥 支援者ウォール'],
-  ['myasp','🔗 MyASP連携'],
-  ['footer','🦶 フッター'],
-  ['settings','🔐 接続設定'],
-];
-
-/* ============================================================
-   ユーティリティ
-   ============================================================ */
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function yen(n){ return Number(n||0).toLocaleString('ja-JP'); }
 function toast(msg, isErr){
   const t = document.getElementById('toast');
-  t.textContent = msg; t.className = 'on' + (isErr ? ' err' : '');
-  clearTimeout(t._tm); t._tm = setTimeout(()=>{ t.className=''; }, isErr ? 6000 : 3000);
+  t.textContent = msg; t.className = 'on' + (isErr?' err':'');
+  clearTimeout(t._tm); t._tm = setTimeout(()=>{ t.className=''; }, isErr?6500:3200);
 }
-function b64encodeUtf8(str){
-  const bytes = new TextEncoder().encode(str);
-  let bin = ''; const CH = 0x8000;
-  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+CH));
-  return btoa(bin);
-}
-function b64decodeUtf8(b64){
-  const bin = atob(String(b64).replace(/\n/g,''));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
-function getPath(obj, path){
-  return path.split('.').reduce((o,k)=> (o==null ? undefined : o[k]), obj);
-}
-function setPath(obj, path, val){
-  const parts = path.split('.');
-  const last = parts.pop();
-  const target = parts.reduce((o,k)=> o[k], obj);
-  target[last] = val;
-}
-function siteUrl(){
-  let u = (settings.siteUrl || '').trim() || `https://${settings.owner}.github.io/${settings.repo}/`;
-  if (!u.endsWith('/')) u += '/';
-  return u;
-}
-function apiBase(){ return `https://api.github.com/repos/${settings.owner}/${settings.repo}`; }
-function ghHeaders(extra){
-  const h = Object.assign({ 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' }, extra||{});
-  if (settings.token) h['Authorization'] = 'Bearer ' + settings.token.trim();
-  return h;
-}
-async function proxyCall(action, extra){
-  if (!settings.proxyUrl) throw new Error('接続設定で「中継APIのURL」を設定してください');
-  const res = await fetch(settings.proxyUrl, {
-    method: 'POST',
-    headers: { 'Content-Type':'application/json' },
-    body: JSON.stringify(Object.assign({ password: settings.proxyPass, action }, extra || {}))
-  });
-  const d = await res.json().catch(()=>({}));
-  if (!res.ok) throw new Error(d.error || `サーバーエラー (${res.status})`);
-  return d;
+function show(id){
+  ['viewLogin','viewSetup','viewChangePw','viewApp'].forEach(v=>document.getElementById(v).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
 }
 
-/* ---------- CSV/JSON 解析（サイト側と同一ロジック） ---------- */
-function splitCsvLine(line){
-  const out = []; let cur = '', q = false;
-  for (let i = 0; i < line.length; i++){
-    const c = line[i];
-    if (q){ if (c === '"'){ if (line[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
-    else if (c === '"') q = true;
-    else if (c === ','){ out.push(cur); cur = ''; }
-    else cur += c;
+async function api(action, data){
+  const res = await fetch(API, {
+    method:'POST', credentials:'same-origin',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(Object.assign({action, csrf: CSRF}, data||{}))
+  });
+  let j = null;
+  try { j = await res.json(); } catch(e){ j = {error:'サーバー応答が不正です'}; }
+  if (!res.ok){
+    const err = new Error(j.error || ('エラー ('+res.status+')'));
+    err.status = res.status; err.data = j;
+    throw err;
   }
-  out.push(cur);
-  return out;
-}
-function toAmount(v){ return Number(String(v==null?'':v).replace(/[^0-9.-]/g,'')) || 0; }
-function parseSupporters(text){
-  let rows = [];
-  try {
-    const j = JSON.parse(text);
-    const arr = Array.isArray(j) ? j : (j.supporters || []);
-    rows = arr.map(r => Array.isArray(r)
-      ? { name: String(r[0]||'匿名'), amount: toAmount(r[1]), comment: String(r[2]||'').trim() }
-      : { name: String(r.name||'匿名'), amount: toAmount(r.amount), comment: String(r.comment||'').trim() });
-  } catch(e) {
-    const lines = text.trim().split(/\r?\n/).map(splitCsvLine);
-    if (!lines.length) return [];
-    const head = lines[0].map(h => String(h).trim());
-    const find = (...keys) => head.findIndex(h => keys.some(k => h.includes(k)));
-    const colAmount = find('トータル金額','支援額','支援金額','支払金額','金額','amount','total');
-    if (colAmount >= 0){
-      const colNick    = find('ニックネーム','表示名','公開名');
-      const colName    = find('氏名','お名前','名前','name');
-      const colSei     = head.findIndex(h => h === '姓');
-      const colMei     = head.findIndex(h => h === '名');
-      const colComment = find('コメント','応援メッセージ','メッセージ','備考');
-      rows = lines.slice(1).map(c => {
-        let name = '';
-        if (colNick >= 0 && String(c[colNick]||'').trim()) name = String(c[colNick]).trim();
-        else if (colName >= 0 && String(c[colName]||'').trim()) name = String(c[colName]).trim();
-        else if (colSei >= 0) name = (String(c[colSei]||'').trim() + ' ' + (colMei >= 0 ? String(c[colMei]||'').trim() : '')).trim();
-        return {
-          name: name || '匿名',
-          amount: toAmount(c[colAmount]),
-          comment: colComment >= 0 ? String(c[colComment]||'').trim() : ''
-        };
-      });
-    } else {
-      rows = lines.map(c => ({
-        name: String(c[0]||'').trim() || '匿名',
-        amount: toAmount(c[1]),
-        comment: String(c[2]||'').trim()
-      }));
-    }
-  }
-  return rows.filter(r => r.amount > 0);
+  return j;
 }
 
 /* ============================================================
-   下書きの保存・読込・正規化
+   起動フロー
    ============================================================ */
-let saveTimer = null;
-function saveDraft(){
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(()=>{
-    localStorage.setItem(LS_DRAFT, JSON.stringify(state));
-    setStatus(`下書きを自動保存しました（${new Date().toLocaleTimeString('ja-JP')}）— まだ公開されていません。反映するには「🚀 公開する」`);
-  }, 400);
-}
-function setStatus(msg, isHtml){
-  const el = document.getElementById('statusLine');
-  if (isHtml) el.innerHTML = msg; else el.textContent = msg;
+async function boot(){
+  let p;
+  try { p = await api('ping'); }
+  catch(e){
+    if (e.status === 503){ show('viewSetup'); return; }
+    show('viewLogin');
+    document.getElementById('loginNotice').innerHTML = '<div class="notice notice-err">サーバーに接続できません: '+esc(e.message)+'</div>';
+    return;
+  }
+  if (!p.configured){ show('viewSetup'); return; }
+  if (!p.authenticated){ show('viewLogin'); return; }
+  await enterApp();
 }
 
-/* 旧形式のストーリー（h2/p/図…のブロック）を自由編集(rich)へ自動変換 */
+document.getElementById('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  try{
+    const r = await api('login', {user: document.getElementById('loginId').value.trim(), pass: document.getElementById('loginPw').value});
+    CSRF = r.csrf; ME = r.user;
+    document.getElementById('loginPw').value = '';
+    if (r.mustChange){ show('viewChangePw'); }
+    else { await enterApp(); }
+  }catch(err){
+    document.getElementById('loginNotice').innerHTML = '<div class="notice notice-err">'+esc(err.message)+'</div>';
+  }finally{ btn.disabled = false; }
+});
+
+document.getElementById('pwForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const n1 = document.getElementById('pwNew').value, n2 = document.getElementById('pwNew2').value;
+  if (n1 !== n2){ document.getElementById('pwNotice').innerHTML = '<div class="notice notice-err">確認用パスワードが一致しません</div>'; return; }
+  try{
+    const r = await api('change_password', {old: document.getElementById('pwOld').value, new: n1});
+    CSRF = r.csrf;
+    toast('パスワードを変更しました');
+    await enterApp();
+  }catch(err){
+    document.getElementById('pwNotice').innerHTML = '<div class="notice notice-err">'+esc(err.message)+'</div>';
+  }
+});
+
+document.getElementById('btnLogout').addEventListener('click', async ()=>{
+  try{ await api('logout'); }catch(e){}
+  location.reload();
+});
+document.getElementById('btnRefresh').addEventListener('click', async ()=>{
+  if (dirty && !confirm('保存していない変更があります。破棄して最新を読み込みますか？\n（念のため復旧用コピーは端末に残ります）')) return;
+  await loadState();
+  toast('最新の状態を読み込みました');
+});
+
+async function enterApp(){
+  await loadState();
+  show('viewApp');
+}
+
+async function loadState(){
+  const r = await api('get_state');
+  CSRF = r.csrf; ME = r.user;
+  DRAFT = r.draft; CONTENT = r.content;
+  if (r.mustChange){ show('viewChangePw'); return; }
+  normalizeContent();
+  dirty = false;
+  offerCrashRestore();
+  renderAll();
+}
+
+/* ---------- クラッシュ復旧（localStorageは一時復旧専用） ---------- */
+function crashSave(){
+  try{ localStorage.setItem('cf2_crash', JSON.stringify({rev: DRAFT.rev, at: Date.now(), content: CONTENT})); }catch(e){}
+}
+function crashClear(){ try{ localStorage.removeItem('cf2_crash'); }catch(e){} }
+function offerCrashRestore(){
+  let c = null;
+  try{ c = JSON.parse(localStorage.getItem('cf2_crash')||'null'); }catch(e){}
+  if (!c || c.rev !== DRAFT.rev) { crashClear(); return; }
+  if (JSON.stringify(c.content) === JSON.stringify(CONTENT)) { crashClear(); return; }
+  if (confirm('前回、保存されていない編集内容が見つかりました（通信切断などの可能性）。復元しますか？\n「キャンセル」でサーバー上の内容を使用します')){
+    CONTENT = c.content;
+    markDirty();
+  } else {
+    crashClear();
+  }
+}
+
+/* ============================================================
+   状態・権限
+   ============================================================ */
+function canEdit(){
+  return ME && ['draft','rejected','published'].includes(DRAFT.state);
+}
+function isApprover(){ return ME && (ME.role === 'approver' || ME.role === 'admin'); }
+function isAdmin(){ return ME && ME.role === 'admin'; }
+function eligibleSecond(){
+  return isApprover() && DRAFT.state === 'approved1'
+    && ME.id !== DRAFT.requestedBy
+    && !(DRAFT.approvals||[]).some(a=>a.user === ME.id);
+}
+function eligibleFirst(){
+  return isApprover() && DRAFT.state === 'pending' && ME.id !== DRAFT.requestedBy;
+}
+
+/* ============================================================
+   保存（サーバー下書き・競合検知）
+   ============================================================ */
+function markDirty(){
+  if (LOCKED) return;
+  dirty = true;
+  crashSave();
+  document.getElementById('saveIndicator').textContent = '未保存の変更あり…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 2500);
+}
+async function saveNow(){
+  if (!dirty || saving || LOCKED) return;
+  saving = true;
+  document.getElementById('saveIndicator').textContent = '保存中…';
+  try{
+    const r = await api('save_draft', {content: CONTENT, baseRev: DRAFT.rev});
+    DRAFT.rev = r.rev; DRAFT.state = r.state;
+    DRAFT.updatedBy = ME.id; DRAFT.updatedAt = new Date().toLocaleString('ja-JP');
+    dirty = false;
+    crashSave();
+    document.getElementById('saveIndicator').textContent = '保存済み ' + new Date().toLocaleTimeString('ja-JP');
+    renderStatus(); renderFlow();
+    showWarnings(r.warnings||[]);
+  }catch(err){
+    if (err.status === 409 && err.data && err.data.currentRev){
+      openModal(`<h3>他の利用者が先に保存しました</h3>
+        <p>${esc(err.data.updatedBy||'')} さんが ${esc(err.data.updatedAt||'')} に保存しています（改訂 ${esc(String(err.data.currentRev))}）。</p>
+        <p>上書きを防ぐため、最新の内容を読み込み直してください。あなたの編集内容は復旧用コピーとして端末に残ります。</p>
+        <div class="modal-actions"><button class="btn btn-primary" id="mReload">最新を読み込む</button></div>`);
+      document.getElementById('mReload').onclick = async ()=>{ closeModal(); await loadState(); };
+    } else if (err.status === 401){
+      toast('セッションが切れました。再ログインしてください', true); show('viewLogin');
+    } else {
+      document.getElementById('saveIndicator').textContent = '保存エラー';
+      toast('保存に失敗: ' + err.message, true);
+    }
+  }finally{ saving = false; }
+}
+async function flushSave(){ clearTimeout(saveTimer); await saveNow(); }
+
+/* ============================================================
+   承認フロー操作
+   ============================================================ */
+async function doRequestApproval(ack){
+  await flushSave();
+  if (dirty){ toast('保存できていないため承認依頼できません', true); return; }
+  try{
+    const r = await api('request_approval', {rev: DRAFT.rev, ackWarnings: !!ack});
+    DRAFT.state = r.state; DRAFT.requestedBy = ME.id;
+    toast('承認を依頼しました。承認者2名の承認後に公開されます');
+    await loadState();
+  }catch(err){
+    if (err.data && err.data.fieldErrors && err.data.fieldErrors.length){
+      showFieldErrors(err.data.fieldErrors);
+      return;
+    }
+    if (err.data && err.data.needAck){
+      const list = (err.data.warnings||[]).map(w=>'<li>'+esc(w)+'</li>').join('');
+      openModal(`<h3>確認が必要な項目があります</h3><ul>${list}</ul>
+        <p>内容に問題がなければ、このまま承認依頼できます。</p>
+        <div class="modal-actions">
+          <button class="btn btn-outline" id="mCancel">戻って修正する</button>
+          <button class="btn btn-primary" id="mGo">確認済みとして依頼する</button>
+        </div>`);
+      document.getElementById('mCancel').onclick = closeModal;
+      document.getElementById('mGo').onclick = ()=>{ closeModal(); doRequestApproval(true); };
+      return;
+    }
+    toast(err.message, true);
+  }
+}
+async function doCancelRequest(){
+  if (!confirm('承認依頼を取り下げて、編集できる状態に戻しますか？')) return;
+  try{ await api('cancel_request'); toast('取り下げました'); await loadState(); }
+  catch(err){ toast(err.message, true); }
+}
+async function doApprove(){
+  openModal(`<h3>1人目として承認します</h3>
+    <p>改訂 ${esc(String(DRAFT.rev))}（申請者: ${esc(DRAFT.requestedBy)}）の内容を確認しましたか？<br>承認後に内容が変更された場合、承認は無効になります。</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="mCancel">キャンセル</button>
+      <button class="btn btn-green" id="mGo">内容を確認したので承認する</button>
+    </div>`);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mGo').onclick = async ()=>{
+    closeModal();
+    try{ await api('approve', {rev: DRAFT.rev}); toast('承認しました（あと1名の承認で公開されます）'); await loadState(); }
+    catch(err){ toast(err.message, true); await loadState(); }
+  };
+}
+async function doPublish(){
+  openModal(`<h3>2人目として承認し、本番公開します</h3>
+    <p>プレビューと公開前チェックは確認しましたか？<br>実行すると本番サイトが即時更新されます（更新前の状態は自動バックアップされます）。</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="mCancel">キャンセル</button>
+      <button class="btn btn-primary" id="mGo">2人目として承認し、本番公開</button>
+    </div>`);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mGo').onclick = async ()=>{
+    closeModal();
+    try{
+      const r = await api('publish', {rev: DRAFT.rev});
+      openModal(`<h3>公開しました</h3><p>本番サイトに反映されました（${esc(r.publishedAt)}）。</p>
+        <div class="modal-actions">
+          <a class="btn btn-green" href="${esc(SITE_BASE)}?v=${Date.now()}" target="_blank" rel="noopener">サイトを確認する</a>
+          <button class="btn btn-outline" id="mOk">閉じる</button>
+        </div>`);
+      document.getElementById('mOk').onclick = closeModal;
+      await loadState();
+    }catch(err){
+      if (err.data && err.data.fieldErrors){ closeModal(); showFieldErrors(err.data.fieldErrors); }
+      else { toast(err.message, true); await loadState(); }
+    }
+  };
+}
+async function doReject(){
+  openModal(`<h3>差し戻します</h3>
+    <div class="field"><label for="rejReason">差し戻しの理由<span class="req">必須</span></label>
+    <textarea id="rejReason" rows="3" placeholder="例: 目標金額が誤っています。1,500万円に修正してください"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="mCancel">キャンセル</button>
+      <button class="btn btn-danger-outline" id="mGo">差し戻す</button>
+    </div>`);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mGo').onclick = async ()=>{
+    const reason = document.getElementById('rejReason').value.trim();
+    if (!reason){ toast('理由を入力してください', true); return; }
+    closeModal();
+    try{ await api('reject', {reason}); toast('差し戻しました'); await loadState(); }
+    catch(err){ toast(err.message, true); }
+  };
+}
+
+/* ---------- エラー表示（最初のエラーへ移動） ---------- */
+function showFieldErrors(errors){
+  const list = errors.map(e=>'<li><strong>'+esc(e.path)+'</strong>: '+esc(e.message)+'</li>').join('');
+  document.getElementById('warnBar').innerHTML =
+    '<div class="notice notice-err"><strong>入力エラーがあります（承認依頼できません）</strong><ul style="margin:6px 0 0">'+list+'</ul></div>';
+  const first = errors[0];
+  if (!first) return;
+  const tab = first.path.startsWith('rewards') ? 'rewards'
+            : (first.path.startsWith('dataSource') || first.path.startsWith('config')) ? 'stats'
+            : 'page';
+  currentTab = tab;
+  if (first.path.startsWith('rewards.items.')){
+    const idx = parseInt(first.path.split('.')[2], 10);
+    if (!isNaN(idx)) expandedReward = idx;
+  }
+  renderAll();
+  setTimeout(()=>{
+    const el = document.querySelector(`[data-bind="${first.path}"]`) || document.querySelector(`[data-errkey="${first.path}"]`);
+    if (el){
+      el.closest('.field') && el.closest('.field').classList.add('err');
+      el.scrollIntoView({block:'center'});
+      if (el.focus) el.focus();
+    }
+  }, 150);
+}
+function showWarnings(warnings){
+  const bar = document.getElementById('warnBar');
+  if (!warnings || !warnings.length){ bar.innerHTML=''; return; }
+  bar.innerHTML = '<div class="notice notice-warn"><strong>確認してください:</strong> ' + warnings.map(esc).join('　/　') + '</div>';
+}
+
+/* ---------- モーダル ---------- */
+function openModal(html){
+  document.getElementById('modalPanel').innerHTML = html;
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+document.getElementById('modal').addEventListener('click', e=>{ if (e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown', e=>{ if (e.key==='Escape'){ closeModal(); closePreview(); } });
+
+/* ============================================================
+   コンテンツの正規化（旧形式→現形式）
+   ============================================================ */
 const SPECIAL_TYPES = ['numbers','owner','funds','schedule','stretch'];
 function blockToHtml(b){
   switch(b.type){
-    case 'h2': return `<h2>${esc(b.text)}</h2>`;
-    case 'h3': return `<h3>${esc(b.text)}</h3>`;
-    case 'p': return `<p>${b.html}</p>`;
-    case 'leadbox': return `<div class="lead-box">${b.html}</div>`;
-    case 'quote': return `<blockquote>${b.html}</blockquote>`;
-    case 'list': return `<ul>${(b.items||[]).map(i=>`<li>${i}</li>`).join('')}</ul>`;
-    case 'figure':
-      return `<figure><div class="figure">${
-        b.image ? `<img src="${esc(b.image.match(/^https?:/)? b.image : siteUrl()+b.image)}" alt="">`
-                : `<div class="ph-note">${esc(b.note||'')}</div>`
-      }</div>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`;
-    case 'cta':
-      return `<p style="text-align:center;margin:32px 0 16px;"><a href="${esc(b.href||'#rewards')}" class="btn-primary" style="display:inline-block;width:auto;padding:16px 32px;">${esc(b.text||'')}</a></p>`;
+    case 'h2': return '<h2>'+esc(b.text)+'</h2>';
+    case 'h3': return '<h3>'+esc(b.text)+'</h3>';
+    case 'p': return '<p>'+(b.html||'')+'</p>';
+    case 'leadbox': return '<div class="lead-box">'+(b.html||'')+'</div>';
+    case 'quote': return '<blockquote>'+(b.html||'')+'</blockquote>';
+    case 'list': return '<ul>'+(b.items||[]).map(i=>'<li>'+i+'</li>').join('')+'</ul>';
+    case 'figure': return '<figure><div class="figure">'+(b.image?'<img src="'+esc(b.image)+'" alt="">':'<div class="ph-note">'+esc(b.note||'')+'</div>')+'</div>'+(b.caption?'<figcaption>'+esc(b.caption)+'</figcaption>':'')+'</figure>';
+    case 'cta': return '<p style="text-align:center"><a href="'+esc(b.href||'#rewards')+'" class="btn-primary" style="display:inline-block;width:auto;padding:16px 32px">'+esc(b.text||'')+'</a></p>';
     default: return '';
   }
 }
-function normalizeState(){
-  if (!state) return;
-  if (!state.dataSource) state.dataSource = { url:'', baseAmount:0, baseBackers:0, wallFromSheet:true, wallLimit:30 };
-  /* リターン画像を複数枚形式(images[])へ移行 */
-  if (state.rewards && Array.isArray(state.rewards.items)){
-    state.rewards.items.forEach(it=>{
-      if (!Array.isArray(it.images)) it.images = it.image ? [it.image] : [];
-      it.image = '';
-    });
-  }
-  if (Array.isArray(state.story)){
+function normalizeContent(){
+  if (!CONTENT) return;
+  if (!CONTENT.dataSource) CONTENT.dataSource = {url:'', baseAmount:0, baseBackers:0, wallFromSheet:true, wallLimit:30};
+  if (!CONTENT.config.supportButtonUrl) CONTENT.config.supportButtonUrl = '';
+  if (Array.isArray(CONTENT.story)){
     const out = []; let buf = '';
-    for (const b of state.story){
-      if (b.type === 'rich'){
-        if (buf){ out.push({type:'rich', html:buf}); buf=''; }
-        out.push(b);
-      } else if (SPECIAL_TYPES.includes(b.type)){
-        if (buf){ out.push({type:'rich', html:buf}); buf=''; }
-        out.push(b);
-      } else {
-        buf += blockToHtml(b) + '\n';
-      }
+    for (const b of CONTENT.story){
+      if (b.type === 'rich'){ if (buf){ out.push({type:'rich', html:buf}); buf=''; } out.push(b); }
+      else if (SPECIAL_TYPES.includes(b.type)){ if (buf){ out.push({type:'rich', html:buf}); buf=''; } out.push(b); }
+      else { buf += blockToHtml(b) + '\n'; }
     }
     if (buf) out.push({type:'rich', html:buf});
-    state.story = out;
+    CONTENT.story = out;
   }
-}
-
-async function fetchPublishedHtml(){
-  let text = '';
-  /* 1) 自社サーバー経由（パスワード設定済みのとき） */
-  if (settings.mode === 'proxy' && settings.proxyUrl && settings.proxyPass){
-    try { text = (await proxyCall('get')).html; } catch(e){}
-  }
-  /* 2) 公開サイトから直接取得（読み込みはパスワード不要） */
-  if (!text || !CONTENT_RE.test(text)){
-    try {
-      const res = await fetch(siteUrl() + 'index.html?t=' + Date.now(), { cache:'no-store' });
-      if (res.ok) text = await res.text();
-    } catch(e){}
-  }
-  /* 3) GitHubから取得（予備経路） */
-  if (!text || !CONTENT_RE.test(text)){
-    const res = await fetch(`${apiBase()}/contents/index.html?ref=${settings.branch}&t=${Date.now()}`,
-      { headers: ghHeaders({ 'Accept':'application/vnd.github.raw+json' }) });
-    if (res.ok) text = await res.text();
-  }
-  if (!text || !CONTENT_RE.test(text)) throw new Error('サイトHTMLの取得に失敗しました');
-  publishedHtmlCache = text;
-  return text;
-}
-function extractContent(html){
-  const m = html.match(CONTENT_RE);
-  if (!m) throw new Error('HTML内にコンテンツデータが見つかりません');
-  return JSON.parse(m[2]);
-}
-async function loadPublishedIntoDraft(){
-  if (state && !confirm('現在の下書きを破棄して、公開中のデータを読み込み直しますか？')) return;
-  try {
-    setStatus('公開版を読み込み中…');
-    state = extractContent(await fetchPublishedHtml());
-    normalizeState();
-    localStorage.setItem(LS_DRAFT, JSON.stringify(state));
-    render();
-    setStatus('公開中のデータを読み込みました。');
-    toast('公開版を読み込みました');
-  } catch(e) {
-    setStatus('読み込みエラー: ' + e.message);
-    toast(e.message, true);
-  }
+  (CONTENT.rewards.items||[]).forEach(it=>{
+    if (!Array.isArray(it.images)) it.images = it.image ? [it.image] : [];
+    it.image = '';
+    if (it.buttonUrl === undefined) it.buttonUrl = '';
+    if (it.buttonLabel === undefined) it.buttonLabel = '';
+  });
+  (CONTENT.backersWall.items||[]).forEach(b=>{ if (b.comment === undefined) b.comment = ''; });
 }
 
 /* ============================================================
-   公開
+   パス操作・フォーム部品
    ============================================================ */
-async function publish(){
-  if (settings.mode === 'proxy'){
-    if (!settings.proxyUrl){ currentTab='settings'; render(); toast('「🔐 接続設定」で中継APIのURLを設定してください', true); return; }
-  } else if (!settings.token){
-    currentTab='settings'; render(); toast('「🔐 接続設定」でアクセストークンを設定してください', true); return;
+function getPath(obj, path){ return path.split('.').reduce((o,k)=>(o==null?undefined:o[k]), obj); }
+function setPath(obj, path, val){
+  const parts = path.split('.'); const last = parts.pop();
+  const target = parts.reduce((o,k)=>o[k], obj);
+  target[last] = val;
+}
+function dis(){ return LOCKED ? ' disabled' : ''; }
+function input(label, path, opts){
+  opts = opts || {};
+  const v = getPath(CONTENT, path);
+  const type = opts.type || 'text';
+  const dt = opts.dataType ? ' data-type="'+opts.dataType+'"' : '';
+  return '<div class="field"><label>'+esc(label)+(opts.required?'<span class="req">必須</span>':'')+'</label>'
+    + '<input type="'+type+'" data-bind="'+path+'"'+dt+' value="'+esc(v==null?'':v)+'"'
+    + (opts.placeholder?' placeholder="'+esc(opts.placeholder)+'"':'') + dis() + '>'
+    + (opts.hint?'<div class="hint">'+opts.hint+'</div>':'') + '</div>';
+}
+function textarea(label, path, opts){
+  opts = opts || {};
+  const v = getPath(CONTENT, path);
+  return '<div class="field"><label>'+esc(label)+(opts.required?'<span class="req">必須</span>':'')+'</label>'
+    + '<textarea data-bind="'+path+'" rows="'+(opts.rows||3)+'"'+dis()+'>'+esc(v==null?'':v)+'</textarea>'
+    + (opts.hint?'<div class="hint">'+opts.hint+'</div>':'') + '</div>';
+}
+function checkbox(label, path){
+  const v = !!getPath(CONTENT, path);
+  return '<label class="check"><input type="checkbox" data-bind="'+path+'" data-type="bool" '+(v?'checked':'')+dis()+'> '+esc(label)+'</label>';
+}
+function selectBox(label, path, options){
+  const v = getPath(CONTENT, path);
+  return '<div class="field"><label>'+esc(label)+'</label><select data-bind="'+path+'"'+dis()+'>'
+    + options.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>').join('')
+    + '</select></div>';
+}
+function imgSrc(u){ return /^https?:/.test(String(u)) ? u : SITE_BASE + u; }
+function ctrls(list, i, label){
+  if (LOCKED) return '';
+  return '<div class="item-ctrl">'
+    + '<button class="ctl-btn" data-action="up" data-list="'+list+'" data-index="'+i+'" aria-label="'+esc(label)+'を上へ移動">↑ 上へ</button>'
+    + '<button class="ctl-btn" data-action="down" data-list="'+list+'" data-index="'+i+'" aria-label="'+esc(label)+'を下へ移動">↓ 下へ</button>'
+    + '<button class="ctl-btn" data-action="dup" data-list="'+list+'" data-index="'+i+'" aria-label="'+esc(label)+'を複製">複製</button>'
+    + '<button class="ctl-btn ctl-del" data-action="del" data-list="'+list+'" data-index="'+i+'" data-name="'+esc(label)+'" aria-label="'+esc(label)+'を削除">削除</button>'
+    + '</div>';
+}
+
+/* ============================================================
+   タブ描画
+   ============================================================ */
+const TABS = [
+  ['page','📄 ページ内容'],
+  ['rewards','🎁 リターン'],
+  ['stats','📊 支援実績・MyASP'],
+  ['ops','⚙️ 運用・履歴'],
+];
+
+function renderAll(){
+  LOCKED = !canEdit();
+  renderStatus();
+  renderFlow();
+  renderNav();
+  renderMain();
+  renderBottom();
+}
+function renderStatus(){
+  document.getElementById('whoami').textContent = ME.name + '（' + ROLE_LABEL[ME.role] + '）';
+  const b = document.getElementById('stateBadge');
+  b.textContent = STATE_LABEL[DRAFT.state] || DRAFT.state;
+  b.className = 'state-badge ' + (STATE_CLS[DRAFT.state] || 'st-draft');
+  document.getElementById('stRev').textContent = DRAFT.rev;
+  document.getElementById('stSavedBy').textContent = DRAFT.updatedBy || '-';
+  document.getElementById('stSavedAt').textContent = DRAFT.updatedAt || '-';
+  document.getElementById('stPublished').textContent = DRAFT.publishedAt ? (DRAFT.publishedAt + '（' + DRAFT.publishedBy + '）') : 'なし';
+}
+function renderFlow(){
+  const el = document.getElementById('flowBar');
+  let html = '';
+  if (DRAFT.state === 'rejected' && DRAFT.rejectReason){
+    html += '<div class="notice notice-err"><strong>差し戻されました</strong>（'+esc(DRAFT.rejectBy)+'・'+esc(DRAFT.rejectAt)+'）<br>理由: '+esc(DRAFT.rejectReason)+'</div>';
   }
-  if (!confirm(`本番サイトに公開します。よろしいですか？\n\n反映先: ${siteUrl()}`)) return;
-  try {
-    setStatus('公開処理中…');
-    const jsonText = JSON.stringify(state, null, 2).replace(/<\//g, '<\\/');
-    if (settings.mode === 'proxy'){
-      await proxyCall('publish', { content: jsonText });
-    } else {
-      const res = await fetch(`${apiBase()}/contents/index.html?ref=${settings.branch}&t=${Date.now()}`, { headers: ghHeaders() });
-      if (!res.ok) throw new Error(`現行ファイルの取得に失敗 (${res.status})`);
-      const file = await res.json();
-      const html = b64decodeUtf8(file.content);
-      if (!CONTENT_RE.test(html)) throw new Error('HTML内にコンテンツデータ枠が見つかりません');
-      const newHtml = html.replace(CONTENT_RE, (m, a, b, c) => a + '\n' + jsonText + '\n' + c);
-      const put = await fetch(`${apiBase()}/contents/index.html`, {
-        method: 'PUT',
-        headers: ghHeaders({ 'Content-Type':'application/json' }),
-        body: JSON.stringify({
-          message: `編集アプリから更新 (${new Date().toLocaleString('ja-JP')})`,
-          content: b64encodeUtf8(newHtml),
-          sha: file.sha,
-          branch: settings.branch
-        })
+  if (DRAFT.state === 'pending'){
+    html += '<div class="notice notice-info">承認待ちです（申請者: '+esc(DRAFT.requestedBy)+'・'+esc(DRAFT.requestedAt)+'）。承認中は内容を変更できません。'
+      + (ME.id===DRAFT.requestedBy||isApprover() ? ' <button class="btn btn-outline btn-small" id="btnCancelReq">依頼を取り下げる</button>' : '')
+      + '</div>';
+  }
+  if (DRAFT.state === 'approved1'){
+    const first = (DRAFT.approvals && DRAFT.approvals[0]) ? DRAFT.approvals[0].user : '';
+    html += '<div class="notice notice-info">1人目（'+esc(first)+'）が承認済み。<strong>別の承認者</strong>による2人目の承認で公開されます。'
+      + (ME.id===DRAFT.requestedBy||isApprover() ? ' <button class="btn btn-outline btn-small" id="btnCancelReq">依頼を取り下げる</button>' : '')
+      + '</div>';
+  }
+  el.innerHTML = html;
+  const c = document.getElementById('btnCancelReq');
+  if (c) c.onclick = doCancelRequest;
+}
+function renderNav(){
+  const nav = document.getElementById('sidenav');
+  nav.innerHTML = TABS.map(t=>'<button data-tab="'+t[0]+'" class="'+(t[0]===currentTab?'on':'')+'" aria-current="'+(t[0]===currentTab)+'">'+t[1]+'</button>').join('');
+  const sel = document.getElementById('spnavSel');
+  sel.innerHTML = TABS.map(t=>'<option value="'+t[0]+'"'+(t[0]===currentTab?' selected':'')+'>'+t[1]+'</option>').join('');
+}
+document.getElementById('sidenav').addEventListener('click', e=>{
+  const b = e.target.closest('[data-tab]');
+  if (b){ currentTab = b.dataset.tab; renderAll(); window.scrollTo(0,0); }
+});
+document.getElementById('spnavSel').addEventListener('change', e=>{
+  currentTab = e.target.value; renderAll(); window.scrollTo(0,0);
+});
+
+function primaryAction(){
+  if (!LOCKED && (ME.role === 'editor' || true) && canEdit()){
+    return {label:'承認を依頼する', cls:'btn-primary', fn:()=>doRequestApproval(false)};
+  }
+  if (eligibleFirst()) return {label:'内容を確認して承認する', cls:'btn-green', fn:doApprove};
+  if (eligibleSecond()) return {label:'2人目として承認し、本番公開', cls:'btn-primary', fn:doPublish};
+  return null;
+}
+function renderBottom(){
+  const bar = document.getElementById('bottombar');
+  const a = primaryAction();
+  if (!a){ bar.innerHTML=''; bar.style.display='none'; return; }
+  bar.style.display = '';
+  bar.innerHTML = '<button class="btn '+a.cls+'" id="bbPrimary">'+esc(a.label)+'</button>';
+  document.getElementById('bbPrimary').onclick = a.fn;
+}
+
+function renderMain(){
+  const main = document.getElementById('main');
+  let html = '';
+  /* PC用の操作列（下部バーはスマホ用） */
+  const a = primaryAction();
+  let actions = '<div class="panel" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
+  actions += '<button class="btn btn-outline" id="paPreview">プレビュー</button>';
+  if (a) actions += '<button class="btn '+a.cls+'" id="paPrimary">'+esc(a.label)+'</button>';
+  if (isApprover() && ['pending','approved1'].includes(DRAFT.state)){
+    actions += '<button class="btn btn-danger-outline" id="paReject">差し戻す</button>';
+  }
+  actions += '<span style="font-size:12px;color:var(--muted)">'
+    + (LOCKED && ['pending','approved1'].includes(DRAFT.state) ? '承認手続き中のため編集できません' : (LOCKED ? '' : '編集内容は自動保存されます'))
+    + '</span></div>';
+  html += actions;
+
+  switch(currentTab){
+    case 'page': html += sectionPage(); break;
+    case 'rewards': html += sectionRewards(); break;
+    case 'stats': html += sectionStats(); break;
+    case 'ops': html += sectionOps(); break;
+  }
+  main.innerHTML = html;
+  const pp = document.getElementById('paPrimary'); if (pp && a) pp.onclick = a.fn;
+  const pv = document.getElementById('paPreview'); if (pv) pv.onclick = openPreview;
+  const rj = document.getElementById('paReject'); if (rj) rj.onclick = doReject;
+  if (currentTab === 'ops') opsAfterRender();
+}
+
+/* ============================================================
+   タブ1: ページ内容
+   ============================================================ */
+function wysToolbar(){
+  if (LOCKED) return '';
+  return '<div class="wys-bar" role="toolbar" aria-label="文字装飾">'
+    + '<select data-tb="formatBlock" aria-label="段落の種類"><option value="">段落の種類</option><option value="p">本文</option><option value="h2">大見出し</option><option value="h3">小見出し</option><option value="blockquote">引用</option></select>'
+    + '<select data-tb="fontSize" aria-label="文字サイズ"><option value="">文字サイズ</option><option value="2">小</option><option value="3">標準</option><option value="5">大</option><option value="6">特大</option></select>'
+    + '<button data-tb="bold" aria-label="太字"><b>B</b> 太字</button>'
+    + '<button data-tb="underline" aria-label="下線"><u>U</u> 下線</button>'
+    + '<label class="tb-color">文字色<input type="color" data-tb="foreColor" value="#E8744D" aria-label="文字色を選択"></label>'
+    + '<label class="tb-color">マーカー<input type="color" data-tb="hiliteColor" value="#FBE6DC" aria-label="マーカー色を選択"></label>'
+    + '<button data-tb="justifyLeft">左寄せ</button>'
+    + '<button data-tb="justifyCenter">中央寄せ</button>'
+    + '<button data-tb="insertUnorderedList">箇条書き</button>'
+    + '<button data-tb="link">リンク</button>'
+    + '<button data-tb="image">画像を挿入</button>'
+    + '<button data-tb="leadbox">強調枠</button>'
+    + '<button data-tb="ctaBtn">ボタン</button>'
+    + '<button data-tb="removeFormat">装飾を消す</button>'
+    + '<button data-tb="undo">元に戻す</button>'
+    + '<input type="file" accept="image/jpeg,image/png,image/webp" style="display:none" data-richimg>'
+    + '</div>';
+}
+const SPECIAL_NAMES = {numbers:'数字ハイライト', owner:'オーナー紹介', funds:'資金使途の表', schedule:'スケジュール', stretch:'ストレッチゴール'};
+function storyBlockCard(b, i){
+  const label = b.type === 'rich' ? '文章' : (SPECIAL_NAMES[b.type]||b.type);
+  if (b.type === 'rich'){
+    return '<div class="item-card" style="padding:10px">'
+      + '<div class="item-head"><span class="item-type">✍️ 文章（自由編集）</span>' + ctrls('story', i, '文章ブロック') + '</div>'
+      + wysToolbar()
+      + '<div class="wys" contenteditable="'+(!LOCKED)+'" data-bind="story.'+i+'.html" data-type="richhtml" aria-label="本文を編集">'+(b.html||'')+'</div>'
+      + '</div>';
+  }
+  let body = '';
+  if (b.type === 'numbers'){
+    body = (b.items||[]).map((it,j)=>'<div class="sub-item"><div class="grow row2">'
+      + input('数字','story.'+i+'.items.'+j+'.value') + input('ラベル','story.'+i+'.items.'+j+'.label')
+      + '</div>'+(LOCKED?'':'<button class="ctl-btn ctl-del" data-action="del" data-list="story.'+i+'.items" data-index="'+j+'" data-name="数字">削除</button>')+'</div>').join('')
+      + (LOCKED?'':'<button class="add-btn add-btn--sub" data-add="story.'+i+'.items" data-template="numbersItem">＋ 数字を追加</button>');
+  } else if (b.type === 'owner'){
+    body = input('お名前','story.'+i+'.name') + input('肩書き','story.'+i+'.title')
+      + input('アバター文字（画像なしの時）','story.'+i+'.avatarText') + imageField('顔写真','story.'+i+'.image');
+  } else if (b.type === 'funds'){
+    body = (b.rows||[]).map((r,j)=>'<div class="sub-item"><div class="grow row2">'
+      + input('項目','story.'+i+'.rows.'+j+'.label') + input('金額（円・整数）','story.'+i+'.rows.'+j+'.amount',{type:'number',dataType:'number'})
+      + '</div>'+(LOCKED?'':'<button class="ctl-btn ctl-del" data-action="del" data-list="story.'+i+'.rows" data-index="'+j+'" data-name="行">削除</button>')+'</div>').join('')
+      + '<div class="hint">合計はサイト側で自動計算されます</div>'
+      + (LOCKED?'':'<button class="add-btn add-btn--sub" data-add="story.'+i+'.rows" data-template="fundsRow">＋ 行を追加</button>');
+  } else if (b.type === 'schedule'){
+    body = (b.items||[]).map((it,j)=>'<div class="sub-item"><div class="grow">'
+      + '<div class="row2">'+input('時期','story.'+i+'.items.'+j+'.date')+input('タイトル','story.'+i+'.items.'+j+'.title')+'</div>'
+      + input('説明','story.'+i+'.items.'+j+'.desc')
+      + '</div>'+(LOCKED?'':'<button class="ctl-btn ctl-del" data-action="del" data-list="story.'+i+'.items" data-index="'+j+'" data-name="予定">削除</button>')+'</div>').join('')
+      + (LOCKED?'':'<button class="add-btn add-btn--sub" data-add="story.'+i+'.items" data-template="scheduleItem">＋ 予定を追加</button>');
+  } else if (b.type === 'stretch'){
+    body = (b.items||[]).map((it,j)=>'<div class="sub-item"><div class="grow">'
+      + '<div class="row3">'+input('金額表示','story.'+i+'.items.'+j+'.amount')
+      + selectBox('状態','story.'+i+'.items.'+j+'.status',[['達成','達成'],['挑戦中','挑戦中'],['未達','未達']])
+      + input('補足ラベル','story.'+i+'.items.'+j+'.label')+'</div>'
+      + input('タイトル','story.'+i+'.items.'+j+'.title')
+      + '</div>'+(LOCKED?'':'<button class="ctl-btn ctl-del" data-action="del" data-list="story.'+i+'.items" data-index="'+j+'" data-name="ゴール">削除</button>')+'</div>').join('')
+      + (LOCKED?'':'<button class="add-btn add-btn--sub" data-add="story.'+i+'.items" data-template="stretchItem">＋ ゴールを追加</button>');
+  }
+  return '<div class="item-card"><div class="item-head"><span class="item-type">📊 '+esc(label)+'</span>'+ctrls('story', i, label)+'</div>'+body+'</div>';
+}
+function imageField(label, path){
+  const v = getPath(CONTENT, path);
+  return '<div class="field"><label>'+esc(label)+'</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+    + (v?'<img class="thumb" src="'+esc(imgSrc(v))+'" alt="設定中の画像">':'')
+    + '<input type="text" data-bind="'+path+'" value="'+esc(v||'')+'" placeholder="空欄=プレースホルダー表示" style="flex:1;min-width:150px"'+dis()+'>'
+    + (LOCKED?'':'<button class="upload-btn" data-upload-btn="'+path+'">画像を選ぶ</button><input type="file" accept="image/jpeg,image/png,image/webp" data-upload="'+path+'" style="display:none">')
+    + '</div></div>';
+}
+function sectionPage(){
+  let h = '';
+  h += '<div class="panel"><h2>タイトル・上部（ヒーロー）</h2>'
+    + input('ブラウザタブのタイトル','meta.pageTitle')
+    + input('ヘッダーのロゴ文字','meta.logoText')
+    + input('バッジ（カテゴリ表示）','hero.badge')
+    + textarea('メインタイトル','hero.title',{rows:2, hint:'改行したい位置に &lt;br&gt; を入れます', required:true})
+    + textarea('リード文','hero.lead',{rows:2, hint:'改行は &lt;br&gt;'})
+    + imageField('メイン画像','hero.image')
+    + input('画像が無いときの表示テキスト','hero.imageNote')
+    + input('動画URL（httpsのみ・あれば▶ボタン表示）','hero.videoUrl',{placeholder:'https://youtu.be/...'})
+    + '</div>';
+  h += '<div class="panel"><h2>ストーリー本文</h2>'
+    + '<p class="hint" style="font-size:12px;color:var(--muted)">「文章」ブロックは文字を選択してからツールバーで装飾できます。数値パーツは崩れないようフォーム形式です。</p>'
+    + (CONTENT.story||[]).map(storyBlockCard).join('')
+    + (LOCKED?'':'<div class="add-row"><button class="add-btn" data-add="story" data-template="storyRich">＋ 文章ブロックを追加</button>'
+      + '<label for="newBlockType" style="font-size:12px;color:var(--muted)">パーツ:</label>'
+      + '<select id="newBlockType" aria-label="追加するパーツの種類">'+Object.entries(SPECIAL_NAMES).map(e=>'<option value="'+e[0]+'">'+e[1]+'</option>').join('')+'</select>'
+      + '<button class="add-btn add-btn--sub" data-add="story" data-template="storySpecial">＋ パーツを追加</button></div>')
+    + '</div>';
+  h += '<div class="panel"><h2>よくある質問</h2>'
+    + (CONTENT.faq||[]).map((f,i)=>'<div class="item-card"><div class="item-head"><span class="item-type">Q'+(i+1)+'</span>'+ctrls('faq', i, '質問「'+(f.q||'').slice(0,10)+'…」')+'</div>'
+      + input('質問','faq.'+i+'.q') + textarea('回答','faq.'+i+'.a',{rows:3}) + '</div>').join('')
+    + (LOCKED?'':'<div class="add-row"><button class="add-btn" data-add="faq" data-template="faqItem">＋ 質問を追加</button></div>')
+    + '</div>';
+  h += '<div class="panel"><h2>フッター</h2>'
+    + input('ブランド名','footer.brandTitle')
+    + textarea('会社情報','footer.company',{rows:3, hint:'改行は &lt;br&gt;'})
+    + textarea('最下部の文言','footer.bottom',{rows:3})
+    + (CONTENT.footer.cols||[]).map((c,ci)=>'<h3>リンク列: '+esc(c.title)+'</h3>'
+      + input('列タイトル','footer.cols.'+ci+'.title')
+      + (c.links||[]).map((l,li)=>'<div class="sub-item"><div class="grow row2">'
+        + input('表示名','footer.cols.'+ci+'.links.'+li+'.label')
+        + input('リンク先（httpsのみ）','footer.cols.'+ci+'.links.'+li+'.href')
+        + '</div>'+(LOCKED?'':'<button class="ctl-btn ctl-del" data-action="del" data-list="footer.cols.'+ci+'.links" data-index="'+li+'" data-name="リンク">削除</button>')+'</div>').join('')
+      + (LOCKED?'':'<button class="add-btn add-btn--sub" data-add="footer.cols.'+ci+'.links" data-template="linkItem">＋ リンクを追加</button>')
+    ).join('')
+    + '</div>';
+  return h;
+}
+
+/* ============================================================
+   タブ2: リターン（折りたたみ一覧）
+   ============================================================ */
+function rewardFlags(r){
+  if (r.soldout) return '<span class="rw-flag fl-soldout">完売</span>';
+  if (!r.buttonUrl) return '<span class="rw-flag fl-nourl">申込リンク未設定</span>';
+  return '<span class="rw-flag fl-ok">公開可</span>';
+}
+function sectionRewards(){
+  let h = '<div class="panel"><h2>リターン一覧</h2>'
+    + input('セクションタイトル','rewards.title') + input('サブタイトル','rewards.sub') + '</div>';
+  h += (CONTENT.rewards.items||[]).map((r,i)=>{
+    const stock = (typeof r.stockLeft === 'number') ? '残り '+yen(r.stockLeft)+(r.stockTotal?' / '+yen(r.stockTotal):'') : '残り '+esc(r.stockLeft||'-');
+    let row = '<div class="rw-row">'
+      + '<span class="rw-price">'+yen(r.price)+'円</span>'
+      + '<span class="rw-title">'+esc(r.title||'(名称未設定)')+'</span>'
+      + '<span class="rw-meta">'+stock+'</span>'
+      + rewardFlags(r)
+      + '<button class="ctl-btn" data-rwedit="'+i+'" aria-expanded="'+(expandedReward===i)+'">'+(expandedReward===i?'閉じる':'編集')+'</button>'
+      + '</div>';
+    if (expandedReward === i) row += rewardCard(r, i);
+    return row;
+  }).join('');
+  if (!LOCKED) h += '<div class="add-row"><button class="add-btn" data-add="rewards.items" data-template="rewardItem">＋ リターンを追加</button></div>';
+  return h;
+}
+function rewardCard(r, i){
+  return '<div class="item-card" data-errkey="rewards.items.'+i+'">'
+    + '<div class="item-head"><span class="item-type">リターン '+(i+1)+'</span>'+ctrls('rewards.items', i, 'リターン「'+(r.title||'').slice(0,12)+'」')+'</div>'
+    + '<div class="row2">'
+    + input('金額（円・税込・整数）','rewards.items.'+i+'.price',{type:'number',dataType:'number',required:true})
+    + input('お届け・開始時期','rewards.items.'+i+'.delivery',{placeholder:'例: 2026年11月お届け'})
+    + '</div>'
+    + input('リターン名','rewards.items.'+i+'.title',{required:true, placeholder:'例: 応援コース'})
+    + textarea('説明文','rewards.items.'+i+'.desc',{rows:3, hint:'カードには最初の21文字＋「もっと見る」で表示。改行は &lt;br&gt;'})
+    + input('申込リンク（MyASPの決済URL・httpsのみ）','rewards.items.'+i+'.buttonUrl',{placeholder:'https://frdirect-asp.com/p/r/...', hint:'空欄のままでは公開前チェックで警告が出ます'})
+    + input('ボタンの文字','rewards.items.'+i+'.buttonLabel',{placeholder:'このリターンを選ぶ'})
+    + '<div class="row2">'
+    + input('残り数（数字 か 無制限）','rewards.items.'+i+'.stockLeft',{dataType:'stock'})
+    + input('総数（空欄=表示しない）','rewards.items.'+i+'.stockTotal',{type:'number',dataType:'numberOrNull'})
+    + '</div>'
+    + '<div class="row2">'
+    + input('バッジ文字（空欄=非表示）','rewards.items.'+i+'.badge',{placeholder:'例: 人気No.1'})
+    + selectBox('バッジの色','rewards.items.'+i+'.badgeType',[['normal','オレンジ(標準)'],['popular','黄(人気)'],['soldout','グレー(完売)']])
+    + '</div>'
+    + rewardImagesField(i, r)
+    + input('画像が無いときの表示テキスト','rewards.items.'+i+'.imageNote')
+    + checkbox('カードを目立たせる（枠を強調）','rewards.items.'+i+'.featured')
+    + checkbox('画像枠を緑にする','rewards.items.'+i+'.imageGreen')
+    + checkbox('完売にする（SOLD OUT表示・残り数は0にすること）','rewards.items.'+i+'.soldout')
+    + '</div>';
+}
+function rewardImagesField(i, r){
+  const imgs = Array.isArray(r.images) ? r.images : [];
+  return '<div class="field"><label>カード画像（複数OK・1枚目がメイン）</label><div class="thumbs">'
+    + imgs.map((u,j)=>'<div class="thumb-item"><img class="thumb" src="'+esc(imgSrc(u))+'" alt="リターン画像'+(j+1)+'">'
+      + (LOCKED?'':'<div class="thumb-ops">'
+        + '<button class="ctl-btn" data-imgmove="-1" data-ri="'+i+'" data-ii="'+j+'" aria-label="画像を左へ">← 左</button>'
+        + '<button class="ctl-btn ctl-del" data-imgdel data-ri="'+i+'" data-ii="'+j+'" aria-label="画像を削除">削除</button>'
+        + '<button class="ctl-btn" data-imgmove="1" data-ri="'+i+'" data-ii="'+j+'" aria-label="画像を右へ">右 →</button>'
+        + '</div>')
+      + '</div>').join('')
+    + (LOCKED?'':'<div><button class="upload-btn" data-imgadd="'+i+'">画像を追加</button>'
+      + '<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-imgfile="'+i+'" style="display:none"></div>')
+    + '</div><div class="hint">2枚以上でスワイプ式スライダーになります。JPEG/PNG/WebP・6MBまで・4000px四方まで</div></div>';
+}
+
+/* ============================================================
+   タブ3: 支援実績・MyASP
+   ============================================================ */
+function sectionStats(){
+  let h = '<div class="panel"><h2>支援実績（数値）</h2>'
+    + '<div class="row2">'
+    + input('目標金額（円・整数）','config.goal',{type:'number',dataType:'number',required:true, hint:'現在: '+yen(CONTENT.config.goal)+'円'})
+    + input('現在の支援額（円・手動時）','config.amount',{type:'number',dataType:'number', hint:'MyASP連携が有効な間は自動計算が優先。現在: '+yen(CONTENT.config.amount)+'円'})
+    + '</div><div class="row2">'
+    + input('支援者数（人・手動時）','config.backers',{type:'number',dataType:'number'})
+    + deadlineField()
+    + '</div>'
+    + input('「支援する」ボタンのリンク先（httpsのみ・空欄=リターン一覧へ移動）','config.supportButtonUrl',{placeholder:'https://frdirect-asp.com/p/r/...'})
+    + '</div>';
+  h += '<div class="panel"><h2>MyASP連携（自動反映）</h2>'
+    + input('データ取得URL（GASウェブアプリURL または 公開CSV）','dataSource.url',{placeholder:'https://script.google.com/macros/s/…/exec', hint:'スプレッドシートの「編集URL」は使用できません。取得できない状態では承認依頼がブロックされます'})
+    + '<div class="row2">'
+    + input('加算する既存支援額（円）','dataSource.baseAmount',{type:'number',dataType:'number', hint:'銀行振込など・シート外の実績分'})
+    + input('加算する既存支援者数（人）','dataSource.baseBackers',{type:'number',dataType:'number'})
+    + '</div>'
+    + checkbox('支援者ウォールもシートから自動生成する','dataSource.wallFromSheet')
+    + input('ウォールの表示件数','dataSource.wallLimit',{type:'number',dataType:'number'})
+    + (LOCKED?'':'<button class="btn btn-outline" id="dsTest">取得テストを実行</button>')
+    + '<div id="dsResult" class="notice notice-info" style="display:none;margin-top:10px"></div>'
+    + '</div>';
+  h += '<div class="panel"><h2>支援者ウォール（手動リスト）</h2>'
+    + '<p class="hint" style="color:var(--muted);font-size:12px">MyASP連携が有効な間は自動生成が優先されます。外部データ取得に失敗した場合は、最後に公開されたこのリストが表示されます。</p>'
+    + textarea('注記テキスト','backersWall.note',{rows:2})
+    + (CONTENT.backersWall.items||[]).map((b,i)=>'<div class="sub-item"><div class="grow">'
+      + '<div class="row2">'+input('表示名','backersWall.items.'+i+'.name')+input('支援額（円）','backersWall.items.'+i+'.amount',{type:'number',dataType:'number'})+'</div>'
+      + input('コメント（空欄=非表示）','backersWall.items.'+i+'.comment')
+      + '</div>'+(LOCKED?'':'<button class="ctl-btn ctl-del" data-action="del" data-list="backersWall.items" data-index="'+i+'" data-name="支援者「'+esc(b.name||'')+'」">削除</button>')+'</div>').join('')
+    + (LOCKED?'':'<div class="add-row"><button class="add-btn" data-add="backersWall.items" data-template="backerItem">＋ 支援者を追加</button></div>')
+    + '</div>';
+  h += '<div class="panel"><h2>タブの件数表示</h2><div class="row3">'
+    + input('活動報告','tabs.news',{type:'number',dataType:'number'})
+    + input('支援者','tabs.backers',{type:'number',dataType:'number'})
+    + input('コメント','tabs.comments',{type:'number',dataType:'number'})
+    + '</div></div>';
+  return h;
+}
+function deadlineField(){
+  const iso = String(CONTENT.config.deadline||'');
+  return '<div class="field"><label>締切日時（日本時間）</label>'
+    + '<input type="datetime-local" data-bind="config.deadline" data-type="deadline" value="'+esc(iso.slice(0,16))+'"'+dis()+'>'
+    + '<div class="hint">カウントダウンに反映されます</div></div>';
+}
+async function runDsTest(){
+  const box = document.getElementById('dsResult');
+  box.style.display = 'block';
+  const url = (CONTENT.dataSource.url||'').trim();
+  if (!url){ box.textContent = 'データ取得URLを入力してください'; return; }
+  box.textContent = '取得中…';
+  try{
+    const res = await fetch(url + (url.includes('?')?'&':'?') + 'nc=' + Date.now(), {cache:'no-store'});
+    if (!res.ok) throw new Error('取得失敗 (HTTP '+res.status+')');
+    const rows = parseSupporters(await res.text());
+    const sum = rows.reduce((s,r)=>s+r.amount,0);
+    box.innerHTML = '取得成功: <strong>'+rows.length+'件</strong> / 合計 <strong>'+yen(sum)+'円</strong><br>'
+      + 'サイト表示は 支援総額 '+yen(sum + Number(CONTENT.dataSource.baseAmount||0))+'円 / 支援者 '+(rows.length + Number(CONTENT.dataSource.baseBackers||0))+'人 になります<br>'
+      + '<span style="color:var(--muted)">直近: '+rows.slice(-3).reverse().map(r=>esc(r.name)+'('+yen(r.amount)+'円)').join('、')+'</span>';
+  }catch(e){
+    box.textContent = '取得できません: ' + e.message + '（この状態では承認依頼できません）';
+  }
+}
+function toAmount(v){ return Number(String(v==null?'':v).replace(/[^0-9.-]/g,'')) || 0; }
+function splitCsvLine(line){
+  const out=[]; let cur='', q=false;
+  for (let i=0;i<line.length;i++){
+    const c=line[i];
+    if (q){ if (c==='"'){ if (line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else if (c==='"') q=true;
+    else if (c===','){ out.push(cur); cur=''; }
+    else cur+=c;
+  }
+  out.push(cur); return out;
+}
+function parseSupporters(text){
+  let rows=[];
+  try{
+    const j = JSON.parse(text);
+    const arr = Array.isArray(j) ? j : (j.supporters||[]);
+    rows = arr.map(r=>Array.isArray(r)
+      ? {name:String(r[0]||'匿名'), amount:toAmount(r[1]), comment:String(r[2]||'').trim()}
+      : {name:String(r.name||'匿名'), amount:toAmount(r.amount), comment:String(r.comment||'').trim()});
+  }catch(e){
+    const lines = text.trim().split(/\r?\n/).map(splitCsvLine);
+    if (!lines.length) return [];
+    const head = lines[0].map(h=>String(h).trim());
+    const find = (...keys)=>head.findIndex(h=>keys.some(k=>h.includes(k)));
+    const colAmount = find('トータル金額','支援額','支援金額','支払金額','金額','amount','total');
+    if (colAmount >= 0){
+      const colNick = find('ニックネーム','表示名','公開名');
+      const colName = find('氏名','お名前','名前','name');
+      const colSei = head.findIndex(h=>h==='姓');
+      const colMei = head.findIndex(h=>h==='名');
+      const colComment = find('コメント','応援メッセージ','メッセージ','備考');
+      rows = lines.slice(1).map(c=>{
+        let name='';
+        if (colNick>=0 && String(c[colNick]||'').trim()) name=String(c[colNick]).trim();
+        else if (colName>=0 && String(c[colName]||'').trim()) name=String(c[colName]).trim();
+        else if (colSei>=0) name=(String(c[colSei]||'').trim()+' '+(colMei>=0?String(c[colMei]||'').trim():'')).trim();
+        return {name:name||'匿名', amount:toAmount(c[colAmount]), comment:colComment>=0?String(c[colComment]||'').trim():''};
       });
-      if (!put.ok) {
-        const err = await put.json().catch(()=>({}));
-        throw new Error(`公開に失敗 (${put.status}) ${err.message||''}`);
-      }
+    } else {
+      rows = lines.map(c=>({name:String(c[0]||'').trim()||'匿名', amount:toAmount(c[1]), comment:String(c[2]||'').trim()}));
     }
-    publishedHtmlCache = '';
-    const wait = (settings.mode === 'proxy') ? '' : '（反映まで1〜2分かかります）';
-    setStatus(`✅ 公開しました！${wait} <a href="${siteUrl()}?v=${Date.now()}" target="_blank" rel="noopener"><strong>サイトを確認する →</strong></a>`, true);
-    toast('🚀 公開しました！');
-  } catch(e) {
-    setStatus('公開エラー: ' + e.message);
-    toast(e.message, true);
   }
+  return rows.filter(r=>r.amount>0);
 }
 
 /* ============================================================
-   画像アップロード
+   タブ4: 運用・履歴
    ============================================================ */
-async function uploadImageFile(file){
-  if (file.size > 3 * 1024 * 1024 && !confirm('3MBを超える画像です。表示が遅くなる場合があります。続けますか？')) return null;
-  const b64 = await new Promise((ok, ng) => {
-    const r = new FileReader();
-    r.onload = () => ok(String(r.result).split(',')[1]);
-    r.onerror = ng;
-    r.readAsDataURL(file);
-  });
-  const safe = file.name.replace(/[^A-Za-z0-9._-]/g, '_');
-  if (settings.mode === 'proxy'){
-    const d = await proxyCall('upload', { filename: safe, base64: b64 });
-    return d.path;
+function sectionOps(){
+  let h = '';
+  h += '<div class="panel"><h2>パスワード変更</h2>'
+    + '<div class="row3">'
+    + '<div class="field"><label for="opOld">現在のパスワード</label><input type="password" id="opOld" autocomplete="current-password"></div>'
+    + '<div class="field"><label for="opNew">新しい（10文字以上）</label><input type="password" id="opNew" autocomplete="new-password"></div>'
+    + '<div class="field"><label for="opNew2">新しい（確認）</label><input type="password" id="opNew2" autocomplete="new-password"></div>'
+    + '</div><button class="btn btn-outline" id="opPwBtn">パスワードを変更する</button></div>';
+  h += '<div class="panel"><h2>操作履歴</h2><div id="opsHistory">読み込み中…</div></div>';
+  if (isApprover()){
+    h += '<div class="panel"><h2>バックアップと復元</h2>'
+      + '<p class="hint" style="font-size:12px;color:var(--muted)">公開・更新のたびに自動保存されています（最新30世代・非公開領域）。復元も履歴に記録されます。</p>'
+      + '<div id="opsBackups">読み込み中…</div></div>';
   }
-  if (!settings.token){ toast('画像アップロードには「🔐 接続設定」が必要です', true); return null; }
-  const path = `images/${Date.now()}-${safe}`;
-  const res = await fetch(`${apiBase()}/contents/${path}`, {
-    method: 'PUT',
-    headers: ghHeaders({ 'Content-Type':'application/json' }),
-    body: JSON.stringify({ message: `画像アップロード: ${safe}`, content: b64, branch: settings.branch })
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(()=>({}));
-    throw new Error(`アップロード失敗 (${res.status}) ${err.message||''}`);
+  if (isAdmin()){
+    h += '<div class="panel"><h2>利用者管理</h2><div id="opsUsers">読み込み中…</div>'
+      + '<h3>新しい利用者を追加</h3>'
+      + '<div class="row2">'
+      + '<div class="field"><label for="nuId">ID（半角英数3〜20字）</label><input type="text" id="nuId" autocomplete="off"></div>'
+      + '<div class="field"><label for="nuName">表示名</label><input type="text" id="nuName"></div>'
+      + '</div><div class="row2">'
+      + '<div class="field"><label for="nuRole">権限</label><select id="nuRole"><option value="editor">編集者</option><option value="approver">承認者</option><option value="admin">管理者</option></select></div>'
+      + '<div class="field"><label for="nuPw">仮パスワード（10文字以上）</label><input type="text" id="nuPw" autocomplete="off"></div>'
+      + '</div><button class="btn btn-green" id="nuBtn">利用者を追加する</button>'
+      + '<p class="hint" style="font-size:12px;color:var(--muted)">2名承認を成立させるには、申請者1名＋承認者2名の最低3アカウントが必要です。</p></div>';
+    h += '<div class="panel"><h2>システム更新（固定バージョン）</h2>'
+      + '<p class="hint" style="font-size:12px;color:var(--muted)">GitHubのタグ付きリリースのみ反映できます。全ファイル検証後に一括反映、失敗時は自動で元に戻ります。</p>'
+      + '<div class="field"><label for="updVer">バージョン（例: v2.0.0）</label><input type="text" id="updVer" placeholder="v2.0.0"></div>'
+      + '<button class="btn btn-primary" id="updBtn">この固定バージョンへ更新する</button>'
+      + '<div id="updResult" style="margin-top:10px"></div></div>';
   }
-  return path;
+  return h;
 }
-async function uploadToField(file, bindPath){
-  try {
-    toast('画像をアップロード中…');
-    const path = await uploadImageFile(file);
-    if (!path) return;
-    setPath(state, bindPath, path);
-    saveDraft(); render();
-    toast('✅ 画像を設定しました。「🚀 公開する」でサイトに反映されます');
-  } catch(e){ toast(e.message, true); }
+async function opsAfterRender(){
+  const pwBtn = document.getElementById('opPwBtn');
+  if (pwBtn) pwBtn.onclick = async ()=>{
+    const o=document.getElementById('opOld').value, n=document.getElementById('opNew').value, n2=document.getElementById('opNew2').value;
+    if (n!==n2){ toast('確認用パスワードが一致しません', true); return; }
+    try{ const r = await api('change_password',{old:o,new:n}); CSRF=r.csrf; toast('パスワードを変更しました'); }
+    catch(e){ toast(e.message, true); }
+  };
+  try{
+    const h = await api('history');
+    const rows = (h.items||[]).map(it=>'<tr><td style="white-space:nowrap">'+esc(it.at)+'</td><td>'+esc(it.user)+'</td><td>'+esc(ACTION_LABEL[it.action]||it.action)+'</td><td>'+esc(it.detail||'')+'</td></tr>').join('');
+    document.getElementById('opsHistory').innerHTML = rows
+      ? '<div style="overflow-x:auto"><table class="table"><tr><th>日時</th><th>利用者</th><th>操作</th><th>内容</th></tr>'+rows+'</table></div>'
+      : '履歴はまだありません';
+  }catch(e){ const el=document.getElementById('opsHistory'); if (el) el.textContent = '取得できません: '+e.message; }
+  if (isApprover()){
+    try{
+      const b = await api('backups_list');
+      const rows = (b.items||[]).map(it=>'<tr><td>'+esc(it.name)+'</td><td>'+esc(it.at)+'</td><td>'+Math.round(it.size/1024)+'KB</td>'
+        + '<td><button class="ctl-btn" data-restore="'+esc(it.name)+'">この版に復元</button></td></tr>').join('');
+      document.getElementById('opsBackups').innerHTML = rows
+        ? '<div style="overflow-x:auto"><table class="table"><tr><th>ファイル</th><th>日時</th><th>サイズ</th><th></th></tr>'+rows+'</table></div>'
+        : 'バックアップはまだありません';
+    }catch(e){ const el=document.getElementById('opsBackups'); if (el) el.textContent = '取得できません: '+e.message; }
+  }
+  if (isAdmin()){
+    await refreshUsers();
+    const nuBtn = document.getElementById('nuBtn');
+    if (nuBtn) nuBtn.onclick = async ()=>{
+      try{
+        await api('user_create', {id:document.getElementById('nuId').value.trim(), name:document.getElementById('nuName').value.trim(), role:document.getElementById('nuRole').value, tempPassword:document.getElementById('nuPw').value});
+        toast('利用者を追加しました。IDと仮パスワードを本人に伝えてください（初回ログインで変更が必要）');
+        await refreshUsers();
+      }catch(e){ toast(e.message, true); }
+    };
+    const updBtn = document.getElementById('updBtn');
+    if (updBtn) updBtn.onclick = async ()=>{
+      const v = document.getElementById('updVer').value.trim();
+      if (!/^v\d+\.\d+\.\d+(-[a-z0-9.]+)?$/.test(v)){ toast('バージョンは v2.0.0 の形式で入力してください', true); return; }
+      if (!confirm('固定バージョン '+v+' へ更新します。よろしいですか？\n（記事データは引き継がれ、失敗時は自動で元に戻ります）')) return;
+      const box = document.getElementById('updResult');
+      box.innerHTML = '<div class="notice notice-info">更新中…（10〜30秒）</div>';
+      try{
+        const res = await fetch('../update.php', {method:'POST', credentials:'same-origin',
+          headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body: JSON.stringify({version:v, csrf: CSRF})});
+        const j = await res.json();
+        box.innerHTML = (j.lines||[]).map(l=>'<div class="notice '+(l.indexOf('❌')===0?'notice-err':'notice-info')+'">'+esc(l)+'</div>').join('');
+        if (res.ok) toast('システム更新が完了しました');
+      }catch(e){ box.innerHTML = '<div class="notice notice-err">更新に失敗: '+esc(e.message)+'</div>'; }
+    };
+  }
+}
+async function refreshUsers(){
+  try{
+    const u = await api('users_list');
+    const rows = (u.items||[]).map(it=>'<tr><td>'+esc(it.id)+'</td><td>'+esc(it.name)+'</td><td>'+esc(ROLE_LABEL[it.role]||it.role)+'</td>'
+      + '<td>'+(it.disabled?'停止中':(it.mustChange?'仮PW':'有効'))+'</td>'
+      + '<td style="white-space:nowrap">'
+      + '<button class="ctl-btn" data-utoggle="'+esc(it.id)+'" data-dis="'+(it.disabled?0:1)+'">'+(it.disabled?'再開':'停止')+'</button> '
+      + '<button class="ctl-btn" data-ureset="'+esc(it.id)+'">PW再発行</button> '
+      + '<button class="ctl-btn" data-urole="'+esc(it.id)+'" data-cur="'+esc(it.role)+'">権限変更</button>'
+      + '</td></tr>').join('');
+    document.getElementById('opsUsers').innerHTML = '<div style="overflow-x:auto"><table class="table"><tr><th>ID</th><th>表示名</th><th>権限</th><th>状態</th><th>操作</th></tr>'+rows+'</table></div>';
+  }catch(e){ const el=document.getElementById('opsUsers'); if (el) el.textContent = '取得できません: '+e.message; }
 }
 
 /* ============================================================
    プレビュー
    ============================================================ */
 async function openPreview(){
-  try {
-    if (!publishedHtmlCache) await fetchPublishedHtml();
-    const jsonText = JSON.stringify(state, null, 2).replace(/<\//g, '<\\/');
-    let html = publishedHtmlCache.replace(CONTENT_RE, (m, a, b, c) => a + '\n' + jsonText + '\n' + c);
-    html = html.replace(/<head>/i, `<head><base href="${siteUrl()}">`);
+  await flushSave();
+  try{
+    const res = await fetch('../index.html?t=' + Date.now(), {cache:'no-store'});
+    if (!res.ok) throw new Error('サイトHTMLを取得できません');
+    let html = await res.text();
+    const json = JSON.stringify(CONTENT, null, 2).replace(/<\//g, '<\\/');
+    html = html.replace(/(<script type="application\/json" id="content-data">)([\s\S]*?)(<\/script>)/, (m,a,b,c)=>a+'\n'+json+'\n'+c);
+    html = html.replace(/<head>/i, '<head><base href="'+SITE_BASE+'">');
     document.getElementById('pvFrame').srcdoc = html;
     document.getElementById('pv').classList.add('on');
-  } catch(e) { toast('プレビュー生成に失敗: ' + e.message, true); }
+  }catch(e){ toast('プレビューを生成できません: '+e.message, true); }
 }
 function closePreview(){ document.getElementById('pv').classList.remove('on'); }
-function setPvMode(mode){ document.getElementById('pvWrap').className = 'pv__frame-wrap' + (mode==='sp' ? ' sp' : ''); }
+document.getElementById('pvClose').addEventListener('click', closePreview);
+document.getElementById('btnPreview').addEventListener('click', openPreview);
+document.querySelectorAll('[data-pv]').forEach(b=>b.addEventListener('click', ()=>{
+  document.getElementById('pvWrap').className = 'pv-wrap' + (b.dataset.pv==='sp'?' sp':'');
+}));
 
 /* ============================================================
-   追加用テンプレート
+   テンプレート・編集イベント
    ============================================================ */
 const TEMPLATES = {
-  fundsRow: () => ({ label:'新しい項目', amount:0 }),
-  numbersItem: () => ({ value:'0', label:'ラベル' }),
-  scheduleItem: () => ({ date:'2026年◯月', title:'タイトル', desc:'' }),
-  stretchItem: () => ({ amount:'◯◯万', title:'タイトル', label:'', status:'未達' }),
-  faqItem: () => ({ q:'新しい質問', a:'回答を入力してください。' }),
-  backerItem: () => ({ name:'お名前', amount:3000, comment:'' }),
-  linkItem: () => ({ label:'リンク名', href:'#' }),
-  rewardItem: () => ({
-    badge:'', badgeType:'normal', image:'', images:[], imageNote:'🎁 新リターン', imageGreen:false,
-    price:3000, title:'新しいリターン', desc:'説明文を入力してください。',
-    buttonUrl:'', buttonLabel:'このリターンを選ぶ',
-    stockLeft:'無制限', stockTotal:null, delivery:'2026年◯月お届け', featured:false, soldout:false
-  }),
-  storyBlock: (t) => {
+  fundsRow: ()=>({label:'新しい項目', amount:0}),
+  numbersItem: ()=>({value:'0', label:'ラベル'}),
+  scheduleItem: ()=>({date:'2026年◯月', title:'タイトル', desc:''}),
+  stretchItem: ()=>({amount:'◯◯万', title:'タイトル', label:'', status:'未達'}),
+  faqItem: ()=>({q:'新しい質問', a:'回答を入力してください。'}),
+  backerItem: ()=>({name:'お名前', amount:3000, comment:''}),
+  linkItem: ()=>({label:'リンク名', href:'#'}),
+  rewardItem: ()=>({badge:'', badgeType:'normal', image:'', images:[], imageNote:'🎁 新リターン', imageGreen:false,
+    price:3000, title:'新しいリターン', desc:'説明文を入力してください。', buttonUrl:'', buttonLabel:'このリターンを選ぶ',
+    stockLeft:'無制限', stockTotal:null, delivery:'', featured:false, soldout:false}),
+  storyRich: ()=>({type:'rich', html:'<p>ここに文章を入力してください。</p>'}),
+  storySpecial: (t)=>{
     switch(t){
-      case 'rich': return { type:'rich', html:'<p>ここに文章を入力してください。</p>' };
-      case 'numbers': return { type:'numbers', items:[{value:'0',label:'ラベル'},{value:'0',label:'ラベル'},{value:'0',label:'ラベル'}] };
-      case 'owner': return { type:'owner', avatarText:'織', image:'', name:'お名前', title:'肩書き' };
-      case 'funds': return { type:'funds', rows:[{label:'項目',amount:0}] };
-      case 'schedule': return { type:'schedule', items:[TEMPLATES.scheduleItem()] };
-      case 'stretch': return { type:'stretch', items:[TEMPLATES.stretchItem()] };
+      case 'numbers': return {type:'numbers', items:[{value:'0',label:'ラベル'},{value:'0',label:'ラベル'},{value:'0',label:'ラベル'}]};
+      case 'owner': return {type:'owner', avatarText:'織', image:'', name:'お名前', title:'肩書き'};
+      case 'funds': return {type:'funds', rows:[{label:'項目', amount:0}]};
+      case 'schedule': return {type:'schedule', items:[TEMPLATES.scheduleItem()]};
+      case 'stretch': return {type:'stretch', items:[TEMPLATES.stretchItem()]};
     }
+    return {type:'rich', html:'<p></p>'};
   }
 };
-const SPECIAL_NAMES = {
-  numbers:'数字ハイライト', owner:'オーナー紹介', funds:'資金使途の表',
-  schedule:'スケジュール', stretch:'ストレッチゴール'
-};
-
-/* ============================================================
-   フォーム部品の生成
-   ============================================================ */
-function input(label, path, opts){
-  opts = opts || {};
-  const v = getPath(state, path);
-  const type = opts.type || 'text';
-  const dt = opts.dataType ? ` data-type="${opts.dataType}"` : '';
-  return `<div class="field"><label>${esc(label)}</label>
-    <input type="${type}" data-bind="${path}"${dt} value="${esc(v==null?'':v)}" ${opts.placeholder?`placeholder="${esc(opts.placeholder)}"`:''}>
-    ${opts.hint?`<div class="hint">${opts.hint}</div>`:''}</div>`;
-}
-function textarea(label, path, opts){
-  opts = opts || {};
-  const v = getPath(state, path);
-  return `<div class="field"><label>${esc(label)}</label>
-    <textarea data-bind="${path}" ${opts.rows?`rows="${opts.rows}"`:''}>${esc(v==null?'':v)}</textarea>
-    ${opts.hint?`<div class="hint">${opts.hint}</div>`:''}</div>`;
-}
-function checkbox(label, path){
-  const v = !!getPath(state, path);
-  return `<label class="check"><input type="checkbox" data-bind="${path}" data-type="bool" ${v?'checked':''}> ${esc(label)}</label>`;
-}
-function selectBox(label, path, options){
-  const v = getPath(state, path);
-  return `<div class="field"><label>${esc(label)}</label>
-    <select data-bind="${path}">${options.map(([val,name])=>`<option value="${esc(val)}" ${val===v?'selected':''}>${esc(name)}</option>`).join('')}</select></div>`;
-}
-function imageField(label, path){
-  const v = getPath(state, path);
-  const src = v ? (String(v).match(/^https?:/) ? v : siteUrl()+v) : '';
-  return `<div class="field"><label>${esc(label)}</label>
-    <div class="upload-row">
-      ${v?`<img class="thumb" src="${esc(src)}" onerror="this.style.display='none'">`:''}
-      <input type="text" data-bind="${path}" value="${esc(v||'')}" placeholder="空欄=プレースホルダー表示">
-      <button class="upload-btn" data-upload-btn="${path}">📤 画像を選ぶ</button>
-      <input type="file" accept="image/*" data-upload="${path}" style="display:none">
-    </div>
-    <div class="hint">「画像を選ぶ」→自動でアップロードされ、URLが入ります。</div>
-  </div>`;
-}
-function ctrls(list, i){
-  return `<div class="item-card__ctrl">
-    <button class="icon-btn" data-action="up" data-list="${list}" data-index="${i}" title="上へ">↑</button>
-    <button class="icon-btn" data-action="down" data-list="${list}" data-index="${i}" title="下へ">↓</button>
-    <button class="icon-btn" data-action="dup" data-list="${list}" data-index="${i}" title="複製">⧉</button>
-    <button class="icon-btn icon-btn--del" data-action="del" data-list="${list}" data-index="${i}" title="削除">🗑</button>
-  </div>`;
-}
-
-/* ============================================================
-   セクション: 基本設定 / ヒーロー
-   ============================================================ */
-function sectionBasic(){
-  const ds = state.dataSource || {};
-  const dsNote = ds.url
-    ? `<div class="hint">⚠️ 現在「🔗 MyASP連携」が有効なため、支援額・支援者数はスプレッドシートから自動計算され、下の手入力値の代わりに表示されます。</div>`
-    : '';
-  return `
-  <div class="panel"><h2>⚙️ 基本設定（金額・期日）</h2>
-    ${dsNote}
-    <div class="row2">
-      ${input('目標金額（円）','config.goal',{type:'number',dataType:'number'})}
-      ${input('現在の支援額（円）','config.amount',{type:'number',dataType:'number',hint:'MyASP連携が無効のときに表示される値'})}
-    </div>
-    <div class="row2">
-      ${input('支援者数（人）','config.backers',{type:'number',dataType:'number'})}
-      ${deadlineField()}
-    </div>
-    ${input('「支援する」ボタンのリンク先URL','config.supportButtonUrl',{placeholder:'https://frdirect-asp.com/p/r/...',hint:'ページ上部などの「このプロジェクトを支援する」ボタンの飛び先。空欄=リターン一覧へ移動（おすすめ）'})}
-  </div>
-  <div class="panel"><h2>タイトル・ロゴ</h2>
-    ${input('ブラウザのタブに出るタイトル','meta.pageTitle')}
-    ${input('ヘッダーのロゴ文字','meta.logoText')}
-  </div>
-  <div class="panel"><h2>タブの件数表示</h2>
-    <div class="row3">
-      ${input('活動報告','tabs.news',{type:'number',dataType:'number'})}
-      ${input('支援者','tabs.backers',{type:'number',dataType:'number'})}
-      ${input('コメント','tabs.comments',{type:'number',dataType:'number'})}
-    </div>
-  </div>`;
-}
-function deadlineField(){
-  const iso = String(state.config.deadline||'');
-  const v = iso.slice(0,16);
-  return `<div class="field"><label>締切日時</label>
-    <input type="datetime-local" data-bind="config.deadline" data-type="deadline" value="${esc(v)}">
-    <div class="hint">日本時間。カウントダウンに反映されます。</div></div>`;
-}
-function sectionHero(){
-  return `
-  <div class="panel"><h2>🖼 ヒーロー（ページ最上部）</h2>
-    ${input('バッジ（カテゴリ表示）','hero.badge')}
-    ${textarea('メインタイトル','hero.title',{hint:'改行したい位置に <code>&lt;br&gt;</code> を入れます'})}
-    ${textarea('リード文','hero.lead',{hint:'改行は <code>&lt;br&gt;</code>'})}
-    ${imageField('メイン画像','hero.image')}
-    ${input('画像が無いときの表示テキスト','hero.imageNote')}
-    ${input('動画URL（あれば▶ボタンが出ます）','hero.videoUrl',{placeholder:'https://youtu.be/...'})}
-  </div>`;
-}
-
-/* ============================================================
-   セクション: ストーリー（リッチエディタ + 特別パーツ）
-   ============================================================ */
-function wysToolbar(i){
-  return `<div class="wys-bar">
-    <select data-tb="formatBlock" title="段落の種類">
-      <option value="">段落の種類</option>
-      <option value="p">本文</option>
-      <option value="h2">大見出し</option>
-      <option value="h3">小見出し</option>
-      <option value="blockquote">引用</option>
-    </select>
-    <select data-tb="fontSize" title="文字サイズ">
-      <option value="">文字サイズ</option>
-      <option value="2">小</option>
-      <option value="3">標準</option>
-      <option value="5">大</option>
-      <option value="6">特大</option>
-    </select>
-    <button data-tb="bold" title="太字"><b>B</b></button>
-    <button data-tb="underline" title="下線"><u>U</u></button>
-    <label class="tb-color" title="文字色">A<input type="color" data-tb="foreColor" value="#E8744D"></label>
-    <label class="tb-color" title="マーカー">🖍<input type="color" data-tb="hiliteColor" value="#FBE6DC"></label>
-    <button data-tb="justifyLeft" title="左寄せ">左寄せ</button>
-    <button data-tb="justifyCenter" title="中央寄せ">中央寄せ</button>
-    <button data-tb="insertUnorderedList" title="箇条書き">• リスト</button>
-    <button data-tb="link" title="リンク">🔗</button>
-    <button data-tb="image" title="画像を挿入">🖼 画像</button>
-    <button data-tb="leadbox" title="強調ボックスを挿入">📣 強調枠</button>
-    <button data-tb="ctaBtn" title="ボタンを挿入">🔘 ボタン</button>
-    <button data-tb="removeFormat" title="装飾を消す">🧽</button>
-    <button data-tb="undo" title="元に戻す">↩</button>
-    <input type="file" accept="image/*" style="display:none" data-richimg="${i}">
-  </div>`;
-}
-function storyBlockCard(b, i){
-  const list = 'story';
-  if (b.type === 'rich'){
-    return `<div class="item-card" style="padding:10px;">
-      <div class="item-card__head" style="margin-bottom:8px;"><span class="item-card__type">✍️ 文章（自由編集）</span>${ctrls(list, i)}</div>
-      ${wysToolbar(i)}
-      <div class="wys" contenteditable="true" data-bind="story.${i}.html" data-type="richhtml">${b.html}</div>
-    </div>`;
-  }
-  let body = '';
-  switch(b.type){
-    case 'numbers':
-      body = b.items.map((it,j)=>`<div class="sub-item"><div class="grow row2">
-          ${input('数字', `story.${i}.items.${j}.value`)}
-          ${input('ラベル', `story.${i}.items.${j}.label`)}
-        </div><button class="icon-btn icon-btn--del" data-action="del" data-list="story.${i}.items" data-index="${j}">🗑</button></div>`).join('')
-        + `<button class="add-btn add-btn--sub" data-add="story.${i}.items" data-template="numbersItem">＋ 数字を追加</button>`; break;
-    case 'owner':
-      body = input('お名前', `story.${i}.name`) + input('肩書き', `story.${i}.title`)
-        + input('アバター文字（画像が無いとき）', `story.${i}.avatarText`)
-        + imageField('顔写真', `story.${i}.image`); break;
-    case 'funds':
-      body = b.rows.map((r,j)=>`<div class="sub-item"><div class="grow row2">
-          ${input('項目', `story.${i}.rows.${j}.label`)}
-          ${input('金額（円）', `story.${i}.rows.${j}.amount`,{type:'number',dataType:'number'})}
-        </div><button class="icon-btn icon-btn--del" data-action="del" data-list="story.${i}.rows" data-index="${j}">🗑</button></div>`).join('')
-        + `<div class="hint">合計はサイト側で自動計算されます</div>`
-        + `<button class="add-btn add-btn--sub" data-add="story.${i}.rows" data-template="fundsRow">＋ 行を追加</button>`; break;
-    case 'schedule':
-      body = b.items.map((it,j)=>`<div class="sub-item"><div class="grow">
-          <div class="row2">${input('時期', `story.${i}.items.${j}.date`)}${input('タイトル', `story.${i}.items.${j}.title`)}</div>
-          ${input('説明', `story.${i}.items.${j}.desc`)}
-        </div><button class="icon-btn icon-btn--del" data-action="del" data-list="story.${i}.items" data-index="${j}">🗑</button></div>`).join('')
-        + `<button class="add-btn add-btn--sub" data-add="story.${i}.items" data-template="scheduleItem">＋ 予定を追加</button>`; break;
-    case 'stretch':
-      body = b.items.map((it,j)=>`<div class="sub-item"><div class="grow">
-          <div class="row3">
-            ${input('金額表示', `story.${i}.items.${j}.amount`)}
-            ${selectBox('状態', `story.${i}.items.${j}.status`, [['達成','達成'],['挑戦中','挑戦中'],['未達','未達']])}
-            ${input('補足ラベル', `story.${i}.items.${j}.label`)}
-          </div>
-          ${input('タイトル', `story.${i}.items.${j}.title`)}
-        </div><button class="icon-btn icon-btn--del" data-action="del" data-list="story.${i}.items" data-index="${j}">🗑</button></div>`).join('')
-        + `<button class="add-btn add-btn--sub" data-add="story.${i}.items" data-template="stretchItem">＋ ゴールを追加</button>`; break;
-  }
-  return `<div class="item-card">
-    <div class="item-card__head"><span class="item-card__type">📊 ${SPECIAL_NAMES[b.type]||b.type}</span>${ctrls(list, i)}</div>
-    ${body}
-  </div>`;
-}
-function sectionStory(){
-  return `
-  <div class="panel"><h2>📖 ストーリー本文</h2>
-    <p class="hint">「✍️ 文章」ブロックはワープロのようにそのまま編集できます。文字を選択してから、上のボタンで見出し・色・サイズなどを変更。画像はカーソル位置に挿入されます。<br>
-    「📊 パーツ」（資金使途表・スケジュール等）は数値が崩れないようフォーム形式です。</p>
-  </div>
-  ${state.story.map(storyBlockCard).join('')}
-  <div class="add-row">
-    <button class="add-btn" data-add="story" data-template="storyBlock" data-block-type="rich">＋ 文章ブロックを追加</button>
-    <span style="color:var(--muted);font-size:12px;">／</span>
-    <select id="newBlockType">${Object.entries(SPECIAL_NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
-    <button class="add-btn add-btn--sub" data-add="story" data-template="storyBlock">＋ パーツを追加</button>
-  </div>`;
-}
-
-/* ============================================================
-   セクション: リターン / FAQ / 支援者 / フッター
-   ============================================================ */
-function imgSrc(u){ return String(u).match(/^https?:/) ? u : siteUrl()+u; }
-function rewardImagesField(i, r){
-  const imgs = Array.isArray(r.images) ? r.images : [];
-  return `<div class="field"><label>カード画像（複数OK・1枚目がメイン）</label>
-    <div class="thumbs">
-      ${imgs.map((u,j)=>`<div class="thumb-item">
-        <img class="thumb" src="${esc(imgSrc(u))}" onerror="this.style.opacity=.3">
-        <div class="thumb-ops">
-          <button class="icon-btn icon-btn--xs" data-imgmove="-1" data-ri="${i}" data-ii="${j}" title="左へ">◀</button>
-          <button class="icon-btn icon-btn--xs icon-btn--del" data-imgdel data-ri="${i}" data-ii="${j}" title="削除">🗑</button>
-          <button class="icon-btn icon-btn--xs" data-imgmove="1" data-ri="${i}" data-ii="${j}" title="右へ">▶</button>
-        </div>
-      </div>`).join('')}
-      <div>
-        <button class="upload-btn" data-imgadd="${i}">📤 画像を追加</button>
-        <input type="file" accept="image/*" multiple data-imgfile="${i}" style="display:none">
-      </div>
-    </div>
-    <div class="hint">2枚以上入れると、サイトでは左右にスワイプできる写真スライダー（●●●付き）になります。まとめて選択もOK。</div>
-  </div>`;
-}
-function rewardCard(r, i){
-  return `<div class="item-card">
-    <div class="item-card__head"><span class="item-card__type">リターン ${i+1}</span>${ctrls('rewards.items', i)}</div>
-    <div class="row2">
-      ${input('金額（円・税込）', `rewards.items.${i}.price`, {type:'number',dataType:'number'})}
-      ${input('お届け・開始時期', `rewards.items.${i}.delivery`)}
-    </div>
-    ${input('リターン名', `rewards.items.${i}.title`)}
-    ${textarea('説明文', `rewards.items.${i}.desc`, {rows:3, hint:'カードには最初の21文字が表示され、続きは「もっと見る」で開きます。改行は <code>&lt;br&gt;</code>'})}
-    ${input('ボタンのリンク先URL（MyASPの決済リンク）', `rewards.items.${i}.buttonUrl`, {placeholder:'https://frdirect-asp.com/p/r/...', hint:'ここにMyASPの申込リンクを貼ると、ボタンから直接決済ページへ移動します。空欄=デモ画面'})}
-    ${input('ボタンの文字', `rewards.items.${i}.buttonLabel`, {placeholder:'このリターンを選ぶ'})}
-    <div class="row2">
-      ${input('残り数（数字 か 無制限）', `rewards.items.${i}.stockLeft`, {dataType:'stock'})}
-      ${input('総数（空欄=表示しない）', `rewards.items.${i}.stockTotal`, {type:'number',dataType:'numberOrNull'})}
-    </div>
-    <div class="row2">
-      ${input('バッジ文字（空欄=非表示）', `rewards.items.${i}.badge`, {placeholder:'例: 人気No.1'})}
-      ${selectBox('バッジの色', `rewards.items.${i}.badgeType`, [['normal','オレンジ(標準)'],['popular','黄(人気)'],['soldout','グレー(完売)']])}
-    </div>
-    ${rewardImagesField(i, r)}
-    ${input('画像が無いときの表示テキスト', `rewards.items.${i}.imageNote`)}
-    ${checkbox('カードを目立たせる（枠を強調）', `rewards.items.${i}.featured`)}
-    ${checkbox('画像枠を緑にする（プレミアム用）', `rewards.items.${i}.imageGreen`)}
-    ${checkbox('完売にする（SOLD OUT表示）', `rewards.items.${i}.soldout`)}
-  </div>`;
-}
-function sectionRewards(){
-  return `
-  <div class="panel"><h2>🎁 リターン</h2>
-    ${input('セクションタイトル','rewards.title')}
-    ${input('サブタイトル','rewards.sub')}
-  </div>
-  ${state.rewards.items.map(rewardCard).join('')}
-  <div class="add-row"><button class="add-btn" data-add="rewards.items" data-template="rewardItem">＋ リターンを追加</button></div>`;
-}
-function sectionFaq(){
-  return `
-  <div class="panel"><h2>❓ よくある質問</h2>
-    ${state.faq.map((f,i)=>`<div class="item-card">
-      <div class="item-card__head"><span class="item-card__type">Q${i+1}</span>${ctrls('faq', i)}</div>
-      ${input('質問', `faq.${i}.q`)}
-      ${textarea('回答', `faq.${i}.a`, {rows:3})}
-    </div>`).join('')}
-    <div class="add-row"><button class="add-btn" data-add="faq" data-template="faqItem">＋ 質問を追加</button></div>
-  </div>`;
-}
-function sectionBackers(){
-  const ds = state.dataSource || {};
-  const dsNote = (ds.url && ds.wallFromSheet)
-    ? `<div class="hint">⚠️ 現在「🔗 MyASP連携」が有効なため、支援者ウォールはスプレッドシートから自動生成されます（下のリストの代わりに表示）。</div>`
-    : '';
-  return `
-  <div class="panel"><h2>👥 支援者ウォール</h2>
-    ${dsNote}
-    ${textarea('注記テキスト','backersWall.note',{rows:2})}
-    ${state.backersWall.items.map((b,i)=>`<div class="sub-item"><div class="grow">
-      <div class="row2">
-        ${input('お名前', `backersWall.items.${i}.name`)}
-        ${input('支援額（円）', `backersWall.items.${i}.amount`,{type:'number',dataType:'number'})}
-      </div>
-      ${input('コメント（空欄=非表示）', `backersWall.items.${i}.comment`)}
-    </div><button class="icon-btn icon-btn--del" data-action="del" data-list="backersWall.items" data-index="${i}">🗑</button></div>`).join('')}
-    <div class="add-row"><button class="add-btn" data-add="backersWall.items" data-template="backerItem">＋ 支援者を追加</button></div>
-  </div>`;
-}
-function sectionFooter(){
-  return `
-  <div class="panel"><h2>🦶 フッター</h2>
-    ${input('ブランド名','footer.brandTitle')}
-    ${textarea('会社情報','footer.company',{rows:3,hint:'改行は <code>&lt;br&gt;</code>'})}
-    ${textarea('最下部の文言','footer.bottom',{rows:3,hint:'改行は <code>&lt;br&gt;</code>'})}
-  </div>
-  ${state.footer.cols.map((c,ci)=>`<div class="panel"><h2>リンク列: ${esc(c.title)}</h2>
-    ${input('列タイトル', `footer.cols.${ci}.title`)}
-    ${c.links.map((l,li)=>`<div class="sub-item"><div class="grow row2">
-      ${input('表示名', `footer.cols.${ci}.links.${li}.label`)}
-      ${input('リンク先URL', `footer.cols.${ci}.links.${li}.href`)}
-    </div><button class="icon-btn icon-btn--del" data-action="del" data-list="footer.cols.${ci}.links" data-index="${li}">🗑</button></div>`).join('')}
-    <button class="add-btn add-btn--sub" data-add="footer.cols.${ci}.links" data-template="linkItem">＋ リンクを追加</button>
-  </div>`).join('')}`;
-}
-
-/* ============================================================
-   セクション: MyASP連携
-   ============================================================ */
-function sectionMyasp(){
-  return `
-  <div class="panel"><h2>🔗 MyASP連携（支援額・支援者の自動反映）</h2>
-    <p class="hint">MyASPの決済データをGoogleスプレッドシートに集め、その公開URLを下に貼ると、
-    サイトの<strong>支援総額・支援者数・支援者ウォール</strong>が自動で更新されます（手入力不要）。
-    サイトが開かれるたびに最新データを取得します。</p>
-    ${input('データ取得URL（公開CSV または JSON）','dataSource.url',{placeholder:'https://docs.google.com/spreadsheets/d/…/pub?output=csv'})}
-    <div class="row2">
-      ${input('加算する既存支援額（円）','dataSource.baseAmount',{type:'number',dataType:'number',hint:'シート以前の支援分・銀行振込分などを合計に足します'})}
-      ${input('加算する既存支援者数（人）','dataSource.baseBackers',{type:'number',dataType:'number'})}
-    </div>
-    ${checkbox('支援者ウォールもシートから自動生成する', 'dataSource.wallFromSheet')}
-    ${input('ウォールの表示件数','dataSource.wallLimit',{type:'number',dataType:'number'})}
-    <button class="add-btn" onclick="testDataSource()">📡 テスト取得</button>
-    <div class="result-box" id="dsResult" style="display:none;"></div>
-    <details class="help" open>
-      <summary>セットアップ手順（テンプレシート → GAS → サイト）</summary>
-      <p><strong>MyASPの列構成（氏名／姓・名／トータル金額／コメント／備考 など）を自動で認識</strong>するので、
-      列の並びを気にする必要はありません。テンプレは <a href="../docs/myasp-template.csv" target="_blank">docs/myasp-template.csv</a>（Googleスプレッドシートにインポートして使用）。</p>
-      <ol>
-        <li><strong>シートを用意</strong>：テンプレをインポートするか、MyASPのユーザーリストの列のまま貼り付け／自動追記されるシートを用意（1支援=1行）。</li>
-        <li><strong>安全に公開（推奨・GAS方式）</strong>：シートに個人情報（メール・住所等）が含まれる場合は、シートは非公開のまま
-          「拡張機能 → Apps Script」に <a href="../docs/myasp-gas.js.txt" target="_blank">docs/myasp-gas.js</a> のコードを貼り付け →
-          「デプロイ → ウェブアプリ（全員がアクセス可）」→ 発行されたURLを上の「データ取得URL」へ。
-          <strong>名前・金額・コメントの3つだけ</strong>が外部に出ます（ニックネーム列があれば本名の代わりに優先表示）。</li>
-        <li><strong>簡易方式（CSV公開）</strong>：シートに<strong>公開して良い情報しか無い場合のみ</strong>、
-          「ファイル → 共有 → ウェブに公開 → CSV」のURLを貼ってもOK。
-          ⚠️ この方式はシート全体が誰でも見られる状態になります。メール・住所入りのシートでは絶対に使わないでください。</li>
-        <li><strong>📡 テスト取得</strong>で数字を確認 → <strong>🚀 公開する</strong>。</li>
-      </ol>
-      <ul>
-        <li>シート合計＋「加算する既存支援額」がサイトの支援総額として表示されます。</li>
-        <li>支援者ウォールには <strong>名前・支援額・コメント</strong> が表示されます（コメント列が空の行は名前と金額のみ）。</li>
-        <li>金額が0円・空欄の行（未購入の登録者など）は自動で除外されます。</li>
-      </ul>
-    </details>
-  </div>`;
-}
-async function testDataSource(){
-  const box = document.getElementById('dsResult');
-  box.style.display = 'block';
-  const url = (state.dataSource.url||'').trim();
-  if (!url){ box.innerHTML = '❌ URLを入力してください'; return; }
-  box.innerHTML = '取得中…';
-  try {
-    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'nc=' + Date.now(), { cache:'no-store' });
-    if (!res.ok) throw new Error(`取得失敗 (${res.status})`);
-    const rows = parseSupporters(await res.text());
-    const sum = rows.reduce((s,r)=>s+r.amount,0);
-    const total = sum + Number(state.dataSource.baseAmount||0);
-    const backers = rows.length + Number(state.dataSource.baseBackers||0);
-    box.innerHTML = `✅ 取得成功：シート上 <strong>${rows.length}件</strong>・合計 <strong>¥${sum.toLocaleString('ja-JP')}</strong><br>`
-      + `サイト表示は 支援総額 <strong>¥${total.toLocaleString('ja-JP')}</strong> ／ 支援者 <strong>${backers}人</strong> になります<br>`
-      + `<span style="color:var(--muted)">直近: ${rows.slice(-3).reverse().map(r=>`${esc(r.name)}(¥${r.amount.toLocaleString('ja-JP')})${r.comment?'「'+esc(r.comment.slice(0,20))+'…」':''}`).join('、') || 'なし'}</span>`;
-  } catch(e){
-    box.innerHTML = '❌ ' + esc(e.message) + '<br><span style="color:var(--muted)">URLが「ウェブに公開」したCSVのURLか確認してください</span>';
-  }
-}
-
-/* ============================================================
-   セクション: 接続設定
-   ============================================================ */
-function sectionSettings(){
-  return `
-  <div class="panel"><h2>🔐 接続設定（初回のみ）</h2>
-    <div class="field"><label>接続方式</label>
-      <select id="setMode">
-        <option value="proxy" ${settings.mode==='proxy'?'selected':''}>🏢 自社サーバー経由（共通パスワード）— みんなで使う場合はこちら</option>
-        <option value="token" ${settings.mode==='token'?'selected':''}>🐙 GitHub直結（アクセストークン）— 管理者向け</option>
-      </select>
-    </div>
-
-    <div id="proxyFields" style="${settings.mode==='proxy'?'':'display:none;'}">
-      <div class="field"><label>中継APIのURL（自社サーバーに置いた editor-api.php のURL）</label>
-        <input type="text" id="setProxyUrl" value="${esc(settings.proxyUrl)}" placeholder="https://あなたのドメイン/editor-api.php">
-      </div>
-      <div class="field"><label>共通パスワード（設定していない場合は空欄のままでOK）</label>
-        <input type="password" id="setProxyPass" value="${esc(settings.proxyPass)}" placeholder="未設定なら空欄でOK">
-      </div>
-      <p class="hint">✅ 通常は<strong>何も入力せずこのまま使えます</strong>。サーバー側でパスワードを設定した場合のみ入力してください。</p>
-    </div>
-
-    <div id="tokenFields" style="${settings.mode==='token'?'':'display:none;'}">
-      <div class="field"><label>アクセストークン</label>
-        <input type="password" id="setToken" value="${esc(settings.token)}" placeholder="github_pat_... または ghp_...">
-      </div>
-      <div class="row3">
-        <div class="field"><label>GitHubユーザー名</label><input type="text" id="setOwner" value="${esc(settings.owner)}"></div>
-        <div class="field"><label>リポジトリ名</label><input type="text" id="setRepo" value="${esc(settings.repo)}"></div>
-        <div class="field"><label>ブランチ</label><input type="text" id="setBranch" value="${esc(settings.branch)}"></div>
-      </div>
-      <details class="help">
-        <summary>トークンの作り方（約2分）</summary>
-        <ol>
-          <li>GitHubにログイン → <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token の作成ページ</a></li>
-          <li>Repository access: <strong>Only select repositories</strong> → <code>${esc(settings.repo)}</code></li>
-          <li>Permissions → <strong>Contents: Read and write</strong></li>
-          <li>Generate token → コピーして上に貼り付け → 保存</li>
-        </ol>
-      </details>
-    </div>
-
-    <div class="field"><label>公開サイトのURL（プレビュー・画像表示に使用）</label>
-      <input type="text" id="setSiteUrl" value="${esc(settings.siteUrl)}" placeholder="https://mokumoku358.biz/crowdfunding/">
-      <div class="hint">サイト本体（index.html）が置いてある場所のURLです。</div>
-    </div>
-
-    <button class="add-btn" onclick="saveSettings()">💾 設定を保存</button>
-    <button class="add-btn add-btn--sub" onclick="testConnection()">📡 接続テスト</button>
-
-    <details class="help">
-      <summary>【管理者向け】セットアップと安全設定</summary>
-      <ul>
-        <li>設置は <code>editor-api.php</code> をサイト本体（index.html）と同じフォルダに置くだけ。<strong>設定ファイル・パスワードは不要</strong>ですぐ使えます。</li>
-        <li>パスワードを掛けたい場合のみ、同じフォルダに <code>editor-config.php</code> を作成（見本は editor-api.php の冒頭コメント）。</li>
-        <li>公開のたびにサーバー上の <code>backups/</code> フォルダへ自動バックアップ（最新30世代）。誤って消してもここから戻せます。</li>
-      </ul>
-    </details>
-  </div>`;
-}
-
-/* ============================================================
-   描画・イベント
-   ============================================================ */
-function render(){
-  document.getElementById('sidenav').innerHTML = TABS.map(([id,name]) =>
-    `<button class="${id===currentTab?'on':''}" data-tab="${id}">${name}</button>`).join('');
-  const main = document.getElementById('main');
-  if (!state && currentTab !== 'settings') {
-    main.innerHTML = `<div class="panel"><h2>データ未読込</h2>
-      <p>公開中のサイトからデータを読み込んでください。</p>
-      <button class="add-btn" onclick="loadPublishedIntoDraft()">↺ 公開版を読み込む</button></div>`;
-    return;
-  }
-  switch(currentTab){
-    case 'basic': main.innerHTML = sectionBasic(); break;
-    case 'hero': main.innerHTML = sectionHero(); break;
-    case 'story': main.innerHTML = sectionStory(); break;
-    case 'rewards': main.innerHTML = sectionRewards(); break;
-    case 'faq': main.innerHTML = sectionFaq(); break;
-    case 'backers': main.innerHTML = sectionBackers(); break;
-    case 'myasp': main.innerHTML = sectionMyasp(); break;
-    case 'footer': main.innerHTML = sectionFooter(); break;
-    case 'settings': main.innerHTML = sectionSettings(); break;
-  }
-}
-
-document.getElementById('sidenav').addEventListener('click', e=>{
-  const b = e.target.closest('[data-tab]');
-  if (b) { currentTab = b.dataset.tab; render(); window.scrollTo(0,0); }
-});
-
-/* ---------- リッチエディタ: 選択範囲の追跡 ---------- */
-let curWys = null, curRange = null;
-document.addEventListener('selectionchange', ()=>{
-  const sel = document.getSelection();
-  if (!sel.rangeCount) return;
-  const n = sel.anchorNode;
-  const el = n && (n.nodeType === 1 ? n : n.parentElement);
-  const w = el && el.closest ? el.closest('.wys') : null;
-  if (w){ curWys = w; curRange = sel.getRangeAt(0).cloneRange(); }
-});
-function restoreSel(){
-  if (curWys && curRange){
-    curWys.focus();
-    const s = document.getSelection();
-    s.removeAllRanges();
-    s.addRange(curRange);
-  }
-}
-function saveWys(w){
-  if (w && w.dataset.bind){ setPath(state, w.dataset.bind, w.innerHTML); saveDraft(); }
-}
-function execOnWys(cmd, val){
-  restoreSel();
-  try { document.execCommand('styleWithCSS', false, (cmd==='foreColor'||cmd==='hiliteColor')); } catch(e){}
-  document.execCommand(cmd, false, val);
-  saveWys(curWys);
-}
 
 const main = document.getElementById('main');
 
-/* 入力（テキスト・数値・チェック・リッチ本文） */
+/* 入力 */
 main.addEventListener('input', e=>{
   const el = e.target;
-  if (el.dataset.type === 'richhtml'){
-    setPath(state, el.dataset.bind, el.innerHTML);
-    saveDraft();
-    return;
-  }
+  if (el.dataset.type === 'richhtml'){ setPath(CONTENT, el.dataset.bind, el.innerHTML); markDirty(); return; }
   const path = el.dataset.bind;
   if (!path) return;
   let val = el.value;
   switch(el.dataset.type){
-    case 'number': val = Number(val || 0); break;
-    case 'numberOrNull': val = val === '' ? null : Number(val); break;
+    case 'number': val = Math.trunc(Number(String(val).replace(/[^0-9.-]/g,'')) || 0); break;
+    case 'numberOrNull': val = val === '' ? null : Math.trunc(Number(val)||0); break;
     case 'bool': val = el.checked; break;
-    case 'stock': val = /^\d+$/.test(val.trim()) ? Number(val.trim()) : val; break;
-    case 'deadline': val = val ? val + ':59+09:00' : state.config.deadline; break;
+    case 'stock': val = /^\d+$/.test(String(val).trim()) ? parseInt(val,10) : val; break;
+    case 'deadline': val = val ? val + ':59+09:00' : CONTENT.config.deadline; break;
   }
-  setPath(state, path, val);
-  saveDraft();
+  setPath(CONTENT, path, val);
+  el.closest('.field') && el.closest('.field').classList.remove('err');
+  markDirty();
 });
 
-/* クリック（ツールバー・追加・並べ替え・削除・アップロード） */
-main.addEventListener('mousedown', e=>{
-  if (e.target.closest('[data-tb]')) e.preventDefault(); /* 選択範囲を保持 */
-});
+/* クリック */
+main.addEventListener('mousedown', e=>{ if (e.target.closest('[data-tb]')) e.preventDefault(); });
 main.addEventListener('click', e=>{
-  /* リッチエディタのツールバー */
+  /* リターンの展開/折りたたみ（閲覧はロック中でも可） */
+  const rw = e.target.closest('[data-rwedit]');
+  if (rw){ const i = Number(rw.dataset.rwedit); expandedReward = (expandedReward===i? -1 : i); renderMain(); return; }
+
+  /* --- 運用系（編集ロック中でも実行可） --- */
+  const rst = e.target.closest('[data-restore]');
+  if (rst){
+    const name = rst.dataset.restore;
+    if (!confirm('バックアップ「'+name+'」を本番へ復元しますか？\n復元前の状態も自動でバックアップされます')) return;
+    api('restore', {name}).then(async ()=>{ toast('復元しました'); await loadState(); })
+      .catch(err=>toast(err.message, true));
+    return;
+  }
+  const ut = e.target.closest('[data-utoggle]');
+  if (ut){
+    const id = ut.dataset.utoggle, toDis = ut.dataset.dis === '1';
+    if (!confirm('利用者「'+id+'」を'+(toDis?'停止':'再開')+'しますか？')) return;
+    api('user_set', {id, disabled: toDis}).then(refreshUsers).catch(err=>toast(err.message, true));
+    return;
+  }
+  const ur = e.target.closest('[data-ureset]');
+  if (ur){
+    const id = ur.dataset.ureset;
+    const temp = prompt('「'+id+'」の新しい仮パスワード（10文字以上）を入力してください');
+    if (!temp) return;
+    api('user_set', {id, tempPassword: temp}).then(()=>{ toast('仮パスワードを設定しました。本人に伝えてください'); refreshUsers(); }).catch(err=>toast(err.message, true));
+    return;
+  }
+  const uo = e.target.closest('[data-urole]');
+  if (uo){
+    const id = uo.dataset.urole;
+    const role = prompt('「'+id+'」の新しい権限を入力: editor / approver / admin', uo.dataset.cur);
+    if (!role || !['editor','approver','admin'].includes(role)) return;
+    api('user_set', {id, role}).then(refreshUsers).catch(err=>toast(err.message, true));
+    return;
+  }
+  if (e.target.id === 'dsTest'){ runDsTest(); return; }
+
+  if (LOCKED) return;
+
+  /* WYSIWYGツールバー */
   const tb = e.target.closest('button[data-tb]');
   if (tb){
     const cmd = tb.dataset.tb;
@@ -1193,199 +1318,162 @@ main.addEventListener('click', e=>{
     if (!curWys || !card.contains(curWys)){ curWys = wys; curRange = null; wys.focus(); }
     if (cmd === 'image'){ card.querySelector('input[data-richimg]').click(); return; }
     if (cmd === 'link'){
-      const url = prompt('リンク先URLを入力してください', 'https://');
-      if (url) execOnWys('createLink', url);
+      const url = prompt('リンク先URL（https〜）', 'https://');
+      if (url && /^https:\/\//.test(url)) execOnWys('createLink', url);
+      else if (url) toast('httpsのURLのみ設定できます', true);
       return;
     }
-    if (cmd === 'leadbox'){
-      execOnWys('insertHTML', '<div class="lead-box">📣 強調したいメッセージをここに</div><p><br></p>');
-      return;
-    }
+    if (cmd === 'leadbox'){ execOnWys('insertHTML', '<div class="lead-box">強調したいメッセージをここに</div><p><br></p>'); return; }
     if (cmd === 'ctaBtn'){
-      const label = prompt('ボタンの文字', 'リターンを見る →');
-      if (label === null) return;
-      const href = prompt('ボタンのリンク先', '#rewards');
-      if (href === null) return;
-      execOnWys('insertHTML',
-        `<p style="text-align:center;margin:32px 0 16px;"><a href="${esc(href)}" class="btn-primary" style="display:inline-block;width:auto;padding:16px 32px;">${esc(label)}</a></p><p><br></p>`);
+      const label = prompt('ボタンの文字', 'リターンを見る →'); if (label===null) return;
+      const href = prompt('ボタンのリンク先（https〜 または #rewards）', '#rewards'); if (href===null) return;
+      if (!/^https:\/\//.test(href) && href[0] !== '#'){ toast('httpsのURLか #rewards を指定してください', true); return; }
+      execOnWys('insertHTML', '<p style="text-align:center"><a href="'+esc(href)+'" class="btn-primary" style="display:inline-block;width:auto;padding:16px 32px">'+esc(label)+'</a></p><p><br></p>');
       return;
     }
     execOnWys(cmd);
     return;
   }
-  /* 画像フィールドのアップロードボタン */
   const up = e.target.closest('[data-upload-btn]');
-  if (up) { main.querySelector(`input[data-upload="${up.dataset.uploadBtn}"]`).click(); return; }
-  /* リターンの複数画像: 追加・削除・並べ替え */
+  if (up){ main.querySelector('input[data-upload="'+up.dataset.uploadBtn+'"]').click(); return; }
   const imgAdd = e.target.closest('[data-imgadd]');
-  if (imgAdd) { main.querySelector(`input[data-imgfile="${imgAdd.dataset.imgadd}"]`).click(); return; }
+  if (imgAdd){ main.querySelector('input[data-imgfile="'+imgAdd.dataset.imgadd+'"]').click(); return; }
   const imgDel = e.target.closest('[data-imgdel]');
-  if (imgDel) {
+  if (imgDel){
     if (!confirm('この画像を外しますか？')) return;
-    state.rewards.items[Number(imgDel.dataset.ri)].images.splice(Number(imgDel.dataset.ii), 1);
-    saveDraft(); render(); return;
+    CONTENT.rewards.items[Number(imgDel.dataset.ri)].images.splice(Number(imgDel.dataset.ii),1);
+    markDirty(); renderMain(); return;
   }
   const imgMove = e.target.closest('[data-imgmove]');
-  if (imgMove) {
-    const arr = state.rewards.items[Number(imgMove.dataset.ri)].images;
+  if (imgMove){
+    const arr = CONTENT.rewards.items[Number(imgMove.dataset.ri)].images;
     const j = Number(imgMove.dataset.ii), k = j + Number(imgMove.dataset.imgmove);
-    if (k >= 0 && k < arr.length) { [arr[j], arr[k]] = [arr[k], arr[j]]; saveDraft(); render(); }
+    if (k>=0 && k<arr.length){ const t=arr[j]; arr[j]=arr[k]; arr[k]=t; markDirty(); renderMain(); }
     return;
   }
-  /* 追加 */
   const add = e.target.closest('[data-add]');
-  if (add) {
-    const list = getPath(state, add.dataset.add);
+  if (add){
+    const list = getPath(CONTENT, add.dataset.add);
     let item;
-    if (add.dataset.template === 'storyBlock') {
-      const t = add.dataset.blockType || document.getElementById('newBlockType').value;
-      item = TEMPLATES.storyBlock(t);
-    } else {
-      item = TEMPLATES[add.dataset.template]();
-    }
+    if (add.dataset.template === 'storySpecial'){ item = TEMPLATES.storySpecial(document.getElementById('newBlockType').value); }
+    else { item = TEMPLATES[add.dataset.template](); }
     list.push(item);
-    saveDraft(); render();
-    return;
+    if (add.dataset.add === 'rewards.items') expandedReward = list.length - 1;
+    markDirty(); renderMain(); return;
   }
-  /* 並べ替え・削除・複製 */
   const act = e.target.closest('[data-action]');
-  if (act) {
-    const list = getPath(state, act.dataset.list);
+  if (act){
+    const list = getPath(CONTENT, act.dataset.list);
     const i = Number(act.dataset.index);
     switch(act.dataset.action){
       case 'del':
-        if (!confirm('この項目を削除しますか？')) return;
-        list.splice(i,1); break;
-      case 'up':
-        if (i>0) [list[i-1],list[i]] = [list[i],list[i-1]]; break;
-      case 'down':
-        if (i<list.length-1) [list[i+1],list[i]] = [list[i],list[i+1]]; break;
-      case 'dup':
-        list.splice(i+1, 0, JSON.parse(JSON.stringify(list[i]))); break;
+        if (!confirm('「'+(act.dataset.name||'この項目')+'」を削除しますか？\nこの操作は保存後に元へ戻せません（バックアップからの復元は可能）')) return;
+        list.splice(i,1);
+        if (act.dataset.list==='rewards.items') expandedReward = -1;
+        break;
+      case 'up': if (i>0){ const t=list[i-1]; list[i-1]=list[i]; list[i]=t; } break;
+      case 'down': if (i<list.length-1){ const t=list[i+1]; list[i+1]=list[i]; list[i]=t; } break;
+      case 'dup': list.splice(i+1, 0, JSON.parse(JSON.stringify(list[i]))); break;
     }
-    saveDraft(); render();
+    markDirty(); renderMain(); return;
   }
 });
 
-/* 変更（ツールバーのセレクト・カラー、ファイル選択） */
+/* 変更（セレクト・色・ファイル） */
 main.addEventListener('change', async e=>{
   const el = e.target;
-  /* リッチ: 段落の種類・文字サイズ */
+  if (LOCKED) return;
   if (el.matches('select[data-tb]')){
-    if (el.value){
-      execOnWys(el.dataset.tb, el.dataset.tb==='formatBlock' ? '<'+el.value+'>' : el.value);
-      el.selectedIndex = 0;
-    }
+    if (el.value){ execOnWys(el.dataset.tb, el.dataset.tb==='formatBlock' ? '<'+el.value+'>' : el.value); el.selectedIndex = 0; }
     return;
   }
-  /* リッチ: 色 */
-  if (el.matches('input[type=color][data-tb]')){
-    execOnWys(el.dataset.tb, el.value);
-    return;
-  }
-  /* リッチ: 画像挿入 */
+  if (el.matches('input[type=color][data-tb]')){ execOnWys(el.dataset.tb, el.value); return; }
   if (el.dataset.richimg !== undefined && el.files && el.files[0]){
     const card = el.closest('.item-card');
     const wys = card.querySelector('.wys');
     const file = el.files[0]; el.value = '';
-    try {
-      toast('画像をアップロード中…');
-      const path = await uploadImageFile(file);
-      if (!path) return;
-      const url = siteUrl() + path;
+    try{
+      toast('画像を登録中…');
+      const path = await uploadImage(file);
       if (!curWys || !card.contains(curWys)){ curWys = wys; curRange = null; }
-      restoreSel(); if (!curRange){ wys.focus(); }
-      document.execCommand('insertHTML', false, `<img src="${esc(url)}" style="max-width:100%;border-radius:12px;">`);
-      saveWys(wys);
-      toast('✅ 画像を挿入しました');
-    } catch(err){ toast(err.message, true); }
+      restoreSel(); if (!curRange) wys.focus();
+      document.execCommand('insertHTML', false, '<img src="'+esc(SITE_BASE+path)+'" alt="" style="max-width:100%;border-radius:12px">');
+      setPath(CONTENT, wys.dataset.bind, wys.innerHTML);
+      markDirty();
+      toast('画像を挿入しました');
+    }catch(err){ toast(err.message, true); }
     return;
   }
-  /* リターンの複数画像（まとめて選択OK） */
-  if (el.dataset.imgfile !== undefined && el.files && el.files.length) {
+  if (el.dataset.imgfile !== undefined && el.files && el.files.length){
     const idx = Number(el.dataset.imgfile);
     const files = Array.prototype.slice.call(el.files);
     el.value = '';
-    (async () => {
-      let added = 0;
-      for (const f of files) {
-        try {
-          toast(`画像をアップロード中…（${f.name}）`);
-          const path = await uploadImageFile(f);
-          if (path) { state.rewards.items[idx].images.push(path); added++; }
-        } catch (err) { toast(err.message, true); }
-      }
-      if (added) {
-        saveDraft(); render();
-        toast(`✅ 画像を${added}枚追加しました。「🚀 公開する」でサイトに反映されます`);
-      }
-    })();
+    let added = 0;
+    for (const f of files){
+      try{
+        toast('画像を登録中…（'+f.name+'）');
+        const path = await uploadImage(f);
+        CONTENT.rewards.items[idx].images.push(path);
+        added++;
+      }catch(err){ toast(err.message, true); }
+    }
+    if (added){ markDirty(); renderMain(); toast('画像を'+added+'枚追加しました'); }
     return;
   }
-  /* 画像フィールド */
-  if (el.dataset.upload && el.files && el.files[0]) {
-    uploadToField(el.files[0], el.dataset.upload);
-    el.value = '';
+  if (el.dataset.upload && el.files && el.files[0]){
+    const f = el.files[0]; const path = el.dataset.upload; el.value = '';
+    try{
+      toast('画像を登録中…');
+      const p = await uploadImage(f);
+      setPath(CONTENT, path, p);
+      markDirty(); renderMain();
+      toast('画像を設定しました');
+    }catch(err){ toast(err.message, true); }
   }
 });
 
-/* ---------- 設定 ---------- */
-main.addEventListener('change', e=>{
-  if (e.target.id === 'setMode'){
-    document.getElementById('proxyFields').style.display = e.target.value==='proxy' ? '' : 'none';
-    document.getElementById('tokenFields').style.display = e.target.value==='token' ? '' : 'none';
-  }
-});
-function saveSettings(){
-  settings.mode = document.getElementById('setMode').value;
-  settings.proxyUrl = document.getElementById('setProxyUrl').value.trim();
-  settings.proxyPass = document.getElementById('setProxyPass').value;
-  settings.token = document.getElementById('setToken').value.trim();
-  settings.owner = document.getElementById('setOwner').value.trim();
-  settings.repo = document.getElementById('setRepo').value.trim();
-  settings.branch = document.getElementById('setBranch').value.trim() || 'main';
-  settings.siteUrl = document.getElementById('setSiteUrl').value.trim();
-  localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
-  toast('設定を保存しました');
-}
-async function testConnection(){
-  saveSettings();
-  try {
-    if (settings.mode === 'proxy'){
-      await proxyCall('get');
-      toast('✅ 接続OK: 自社サーバー経由でサイトデータにアクセスできます');
-    } else {
-      const res = await fetch('https://api.github.com/user', { headers: ghHeaders() });
-      if (!res.ok) throw new Error(`認証エラー (${res.status})`);
-      const u = await res.json();
-      const repo = await fetch(apiBase(), { headers: ghHeaders() });
-      if (!repo.ok) throw new Error(`リポジトリにアクセスできません (${repo.status})`);
-      toast(`✅ 接続OK: ${u.login} として ${settings.owner}/${settings.repo} にアクセスできます`);
-    }
-  } catch(e) { toast(e.message, true); }
+async function uploadImage(file){
+  if (file.size > 6*1024*1024) throw new Error('画像は6MBまでです（'+Math.round(file.size/1024/1024)+'MB）');
+  const b64 = await new Promise((ok,ng)=>{
+    const r = new FileReader();
+    r.onload = ()=>ok(String(r.result).split(',')[1]);
+    r.onerror = ng;
+    r.readAsDataURL(file);
+  });
+  const r = await api('upload_image', {base64: b64, filename: file.name});
+  return r.path;
 }
 
-/* ---------- 起動 ---------- */
-(async function init(){
-  const draft = localStorage.getItem(LS_DRAFT);
-  if (draft) {
-    try { state = JSON.parse(draft); normalizeState(); } catch(e){ state = null; }
+/* WYSIWYG 選択範囲 */
+let curWys = null, curRange = null;
+document.addEventListener('selectionchange', ()=>{
+  const sel = document.getSelection();
+  if (!sel.rangeCount) return;
+  const n = sel.anchorNode;
+  const el = n && (n.nodeType===1 ? n : n.parentElement);
+  const w = el && el.closest ? el.closest('.wys') : null;
+  if (w){ curWys = w; curRange = sel.getRangeAt(0).cloneRange(); }
+});
+function restoreSel(){
+  if (curWys && curRange){
+    curWys.focus();
+    const s = document.getSelection();
+    s.removeAllRanges(); s.addRange(curRange);
   }
-  render();
-  if (state) {
-    setStatus('前回の下書きを開いています。公開するには「🚀 公開する」／最新の公開版に戻すには「↺ 公開版を読み込む」');
-  } else {
-    try {
-      state = extractContent(await fetchPublishedHtml());
-      normalizeState();
-      localStorage.setItem(LS_DRAFT, JSON.stringify(state));
-      render();
-      setStatus('公開中のデータを読み込みました。編集すると自動で下書き保存されます。');
-    } catch(e) {
-      setStatus('公開版の読み込みに失敗しました。「🔐 接続設定」を確認してください。');
-    }
-  }
-})();
+}
+function execOnWys(cmd, val){
+  restoreSel();
+  try{ document.execCommand('styleWithCSS', false, (cmd==='foreColor'||cmd==='hiliteColor')); }catch(e){}
+  document.execCommand(cmd, false, val);
+  if (curWys && curWys.dataset.bind){ setPath(CONTENT, curWys.dataset.bind, curWys.innerHTML); markDirty(); }
+}
+
+/* 離脱ガード */
+window.addEventListener('beforeunload', e=>{
+  if (dirty){ e.preventDefault(); e.returnValue = ''; }
+});
+
+boot();
 </script>
 </body>
 </html>
