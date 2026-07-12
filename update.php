@@ -16,7 +16,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
-const UPD_VERSION = '2.0.0';
+const UPD_VERSION = '2.1.1';
 const CONTENT_RE = '/(<script type="application\/json" id="content-data">)([\s\S]*?)(<\/script>)/';
 
 /* ---------- 設定（editor-config.php 必須） ---------- */
@@ -40,6 +40,27 @@ function upd_private_dir(array $cfg): string {
   @mkdir($d, 0700, true);
   @file_put_contents($d . '/.htaccess', "Require all denied\n");
   return $d;
+}
+
+/* モダンPHP(7+)の構文を扱えるCLIを探す（無ければ '' = 構文チェックを省略。
+   ※サーバーによってはCLIだけが古いPHP5系で、正しいファイルを
+     誤って構文エラー判定してしまうため、事前に判定用コードで検査する） */
+function upd_php_cli(): string {
+  static $cli = null;
+  if ($cli !== null) { return $cli; }
+  $cli = '';
+  if (!function_exists('exec')) { return $cli; }
+  $probe = @tempnam(sys_get_temp_dir(), 'updprobe');
+  if ($probe === false) { return $cli; }
+  @file_put_contents($probe, "<?php declare(strict_types=1); \$a = \$b ?? null;\n");
+  $candidates = ['php', PHP_BINDIR . '/php', '/usr/bin/php8.4', '/usr/bin/php8.3', '/usr/bin/php8.2', '/usr/bin/php8.1', '/usr/bin/php8.0', '/usr/bin/php7.4'];
+  foreach ($candidates as $bin) {
+    $o = []; $rc = 1;
+    @exec(escapeshellcmd($bin) . ' -l ' . escapeshellarg($probe) . ' 2>&1', $o, $rc);
+    if ($rc === 0) { $cli = $bin; break; }
+  }
+  @unlink($probe);
+  return $cli;
 }
 
 function upd_fetch(string $url): ?string {
@@ -236,14 +257,15 @@ foreach ($man['files'] as $rel => $sha) {
       }
     }
   }
-  /* PHP構文チェック（php CLIが使える場合のみ） */
+  /* PHP構文チェック（モダンPHP対応のCLIが見つかった場合のみ実施。
+     見つからないサーバーでもチェックサム検証済みのため反映は続行できる） */
   $stagePath = $staging . '/' . str_replace('/', '__', (string)$rel);
   if (file_put_contents($stagePath, $data) === false) {
     upd_out($isJson, 500, '失敗', array_merge($lines, ['❌ 一時領域への書き込みに失敗: ' . $rel]));
   }
-  if (substr((string)$rel, -4) === '.php' && function_exists('exec')) {
+  if (substr((string)$rel, -4) === '.php' && upd_php_cli() !== '') {
     $outArr = []; $rc = 1;
-    @exec('php -l ' . escapeshellarg($stagePath) . ' 2>&1', $outArr, $rc);
+    @exec(escapeshellcmd(upd_php_cli()) . ' -l ' . escapeshellarg($stagePath) . ' 2>&1', $outArr, $rc);
     if ($rc !== 0 && $outArr) {
       upd_out($isJson, 502, '失敗', array_merge($lines, ['❌ PHP構文エラー: ' . $rel, (string)($outArr[0] ?? '')]));
     }
