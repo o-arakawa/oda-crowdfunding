@@ -1,29 +1,42 @@
 /* ============================================================
-   MyASP支援データ → サイト連携用 Google Apps Script
-   （個人情報を外に出さずに、名前・金額・コメントだけを公開する）
+   MyASP支援データ → サイト連携用 Google Apps Script v2
+   （個人情報を外に出さず、必要な3項目だけを公開する）
+
+   ■ 外部に出るのは次の3つだけです
+     ・表示名（ニックネーム優先。公開NGの人は「匿名」）
+     ・支援額
+     ・公開許可済みコメント
+   メールアドレス・住所・電話番号・MyASP内部IDは出力しません。
 
    ■ 使い方（1回だけ・約3分）
    1) 支援データが入るGoogleスプレッドシートを開く
-      （テンプレ: docs/myasp-template.csv をインポートしたもの、
-        またはMyASPのユーザーリストがそのまま入るシートでもOK）
    2) メニュー「拡張機能」→「Apps Script」を開く
    3) 最初から入っているコードを全部消して、このファイルの中身を貼り付け
-   4) 上の設定（SHEET_NAME など）を必要なら変更して保存（Ctrl+S / Cmd+S）
-   5) 右上「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」
+   4) 下の設定（SHEET_NAME など）を必要に応じて変更して保存
+   5) 「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」
         - 次のユーザーとして実行: 自分
         - アクセスできるユーザー: 全員
-      →「デプロイ」→ アクセスを承認 → 表示された「ウェブアプリのURL」をコピー
-   6) 編集アプリの「🔗 MyASP連携」→「データ取得URL」に貼り付け → 📡テスト取得
+      →「デプロイ」→ 表示された「ウェブアプリのURL」をコピー
+   6) 編集画面の「支援実績・MyASP」タブ →「データ取得URL」に貼り付け
 
-   ※ シート自体は非公開のまま。外部に出るのは下の3つだけです。
-      名前（ニックネーム優先）／金額／コメント
-   ※ シートの内容を変更したら即反映されます（再デプロイ不要）。
+   ※ シート自体は非公開のままでOK。共有設定を変える必要はありません。
+   ※ シート内容の変更は即反映されます（再デプロイ不要）。
    ============================================================ */
 
 /* ▼▼▼ 設定（必要なら変更） ▼▼▼ */
-const SHEET_NAME = '';        // 読み込むシート名。'' なら一番左のシートを使用
+const SHEET_NAME = '';        // 読み込むシート名。'' なら一番左のシート
 const NAME_MASK  = false;     // true にすると「山田 太郎」→「山田 様」のように姓だけ公開
-const MAX_ROWS   = 2000;      // 読み込む最大行数（多い場合は新しい行を優先）
+const MAX_ROWS   = 3000;      // 読み込む最大行数（多い場合は新しい行を優先）
+
+/* 入金状態のフィルタ（列が見つかった場合のみ適用）
+   ※ 実際のMyASP出力の列名・値に合わせて、導入時に必ず確認・調整すること */
+const STATUS_COLUMN_KEYS = ['支払状態', '入金状態', 'ステータス', '決済状態', '購読状態'];
+const STATUS_OK_VALUES   = ['入金済', '入金済み', '支払完了', '決済完了', '完了', 'paid'];
+const STATUS_NG_VALUES   = ['未入金', 'キャンセル', '解除', '返金', '失敗', '無効'];
+
+/* 公開許可の列（見つかった場合のみ適用）。NG値の人は「匿名」で出力 */
+const PUBLIC_COLUMN_KEYS = ['公開許可', '掲載許可', '公開可否', '掲載可否'];
+const PUBLIC_NG_VALUES   = ['不可', 'しない', 'NG', 'no', '非公開', '希望しない'];
 /* ▲▲▲ 設定ここまで ▲▲▲ */
 
 function doGet() {
@@ -35,42 +48,66 @@ function doGet() {
   if (values.length < 2) return out_({ supporters: [] });
 
   /* 1行目のヘッダーから列を自動判定（MyASPの列名に対応） */
-  const head = values[0].map(v => String(v).trim());
-  const find = (keys) => head.findIndex(h => keys.some(k => h.indexOf(k) !== -1));
+  const head = values[0].map(function (v) { return String(v).trim(); });
+  const find = function (keys) {
+    return head.findIndex(function (h) {
+      return keys.some(function (k) { return h.indexOf(k) !== -1; });
+    });
+  };
   const colNick    = find(['ニックネーム', '表示名', '公開名']);
   const colName    = find(['氏名', 'お名前', '名前']);
   const colSei     = head.indexOf('姓');
   const colMei     = head.indexOf('名');
   const colAmount  = find(['トータル金額', '支援額', '支援金額', '支払金額', '金額']);
   const colComment = find(['コメント', '応援メッセージ', 'メッセージ', '備考']);
+  const colStatus  = find(STATUS_COLUMN_KEYS);
+  const colPublic  = find(PUBLIC_COLUMN_KEYS);
   if (colAmount === -1) return out_({ error: '金額の列（トータル金額など）が見つかりません', supporters: [] });
 
   const rows = values.slice(1).slice(-MAX_ROWS);
   const supporters = [];
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    const amount = Number(String(r[colAmount]).replace(/[^0-9.\-]/g, '')) || 0;
-    if (amount <= 0) continue;  // 金額なし（未購入の登録者など）は除外
 
+    /* 金額なし（未購入の登録者など）は除外 */
+    const amount = Number(String(r[colAmount]).replace(/[^0-9.\-]/g, '')) || 0;
+    if (amount <= 0) continue;
+
+    /* 入金状態フィルタ: NG値は除外。OK値リストに無い不明値も念のため除外 */
+    if (colStatus !== -1) {
+      const st = String(r[colStatus]).trim();
+      if (st !== '') {
+        const isNg = STATUS_NG_VALUES.some(function (v) { return st.indexOf(v) !== -1; });
+        const isOk = STATUS_OK_VALUES.some(function (v) { return st.indexOf(v) !== -1; });
+        if (isNg) continue;
+        if (!isOk) continue;
+      }
+    }
+
+    /* 表示名: ニックネーム → 氏名 → 姓+名。公開NGなら「匿名」 */
     let name = '';
     if (colNick !== -1 && String(r[colNick]).trim()) name = String(r[colNick]).trim();
     else if (colName !== -1 && String(r[colName]).trim()) name = String(r[colName]).trim();
     else if (colSei !== -1) name = (String(r[colSei]).trim() + ' ' + (colMei !== -1 ? String(r[colMei]).trim() : '')).trim();
     if (!name) name = '匿名';
 
-    /* NAME_MASK: ニックネームが無い行だけ「姓 様」形式に */
-    if (NAME_MASK && !(colNick !== -1 && String(r[colNick]).trim())) {
-      const first = name.split(/[ 　]/)[0];
-      name = first + ' 様';
+    if (colPublic !== -1) {
+      const pub = String(r[colPublic]).trim();
+      const ng = PUBLIC_NG_VALUES.some(function (v) { return pub.indexOf(v) !== -1; });
+      if (ng) name = '匿名';
+    }
+
+    if (NAME_MASK && !(colNick !== -1 && String(r[colNick]).trim()) && name !== '匿名') {
+      name = name.split(/[ 　]/)[0] + ' 様';
     }
 
     supporters.push({
       name: name,
       amount: amount,
-      comment: colComment !== -1 ? String(r[colComment]).trim() : ''
+      comment: (name === '匿名') ? '' : (colComment !== -1 ? String(r[colComment]).trim() : '')
     });
   }
-  return out_({ supporters: supporters });
+  return out_({ supporters: supporters, statusFiltered: colStatus !== -1 });
 }
 
 function out_(obj) {
